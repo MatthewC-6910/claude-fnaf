@@ -1,0 +1,181 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Night Shift Roguelike</title>
+<style>
+body{margin:0;background:#000;color:#ddd;font:14px monospace;display:flex;flex-direction:column;align-items:center}
+#hud{width:960px;padding:8px 0;font-size:16px}
+#c{width:960px;height:540px;background:#111;border:1px solid #333}
+.row{display:flex;gap:6px;margin:6px;flex-wrap:wrap;justify-content:center}
+button{background:#222;color:#ddd;border:1px solid #555;padding:7px 12px;font:inherit;cursor:pointer}
+button.on{background:#7a1c1c}
+#ov{position:fixed;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.card{width:230px;min-height:110px;padding:10px;border:2px solid;background:#111;cursor:pointer;text-align:left}
+.card:hover{background:#222}
+.p{border-color:#3c3}.n{border-color:#c33}.m{border-color:#cc3}
+#pk{width:960px;color:#999;font-size:12px}
+</style></head><body>
+<div id="hud"></div>
+<canvas id="c" width="960" height="540"></canvas>
+<div class="row">
+ <button data-a="dL">Left Door [Q]</button><button data-a="lL">Left Light [A]</button>
+ <button data-a="cam">Cameras [Space]</button>
+ <button data-a="lR">Right Light [D]</button><button data-a="dR">Right Door [E]</button>
+</div>
+<div class="row" id="rooms"></div>
+<div id="pk"></div>
+<div id="ov"></div>
+<script>
+// ---- Config: put the "Textures" and "Sounds" folders inside an "assets" folder next to this file ----
+const ROOT='assets/',$=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),ov=$('ov');
+const NM={B:'Bonnie',C:'Chica',F:'Freddy',X:'Foxy'};
+const ROOMS={'1A':'Show Stage','1B':'Dining Area','1C':'Pirate Cove','5':'Backstage','2A':'West Hall/A','2B':'West Hall/B','3':'Supply Closet','4A':'East Hall/A','4B':'East Hall/B','7':'Restrooms'};
+const ADJ={
+ B:{'1A':['1B'],'1B':['5','2A','3'],'5':['2A','1B'],'2A':['2B','3'],'3':['DL','2A'],'2B':['DL','2A']},
+ C:{'1A':['1B'],'1B':['7','4A'],'7':['4A','1B'],'4A':['4B','7'],'4B':['DR','4A']},
+ F:{'1A':['1B'],'1B':['7','4A'],'7':['4A'],'4A':['4B'],'4B':['DR']}};
+const IV={B:5,C:5,F:3,X:5},BASE={B:2,C:2,F:1,X:1}; // move interval (s) and base AI level
+let S={},M={},frm=0;
+
+// ---- Asset helpers (everything falls back to plain placeholders if a file is missing) ----
+const imgs={};
+function img(p){if(!(p in imgs)){imgs[p]=null;const i=new Image();i.onload=()=>imgs[p]=i;i.src=ROOT+encodeURI(p);}return imgs[p];}
+function snd(p){try{const a=new Audio(ROOT+encodeURI('Sounds/'+p));a.volume=.5;a.play().catch(()=>{});}catch(e){}}
+const occ=r=>'BCF'.split('').filter(k=>S.pos[k]==r);
+function camFile(r){
+ const o=occ(r),base='Textures/Rooms/'+ROOMS[r]+'/',has=k=>o.includes(k);
+ if(r=='1A'){const b=has('B'),c=has('C'),f=has('F');
+  return base+(b&&c&&f?'All':b&&f?'Bonnie+Freddy':c&&f?'Chica+Freddy':f?'Freddy':'Empty')+'.png';}
+ if(r=='1C')return base+'Foxy('+(S.foxy+1)+').png';
+ if(r=='2B')return base+(has('B')?'Bonnie(1)':'Regular')+'.png';
+ if(r=='4B')return base+(has('C')?'Chica(1)':'Normal')+'.png'; // East Hall/B names may need adjusting
+ const who=has('B')?'Bonnie':has('C')?'Chica':has('F')?'Freddy':null;
+ return base+(who||(r=='2A'?'Regular':'Normal'))+'.png';
+}
+
+// ---- Perks: [type, name, description, effect]  p = positive, n = negative, m = mixed ----
+const A=(k,v)=>()=>M.ai[k]+=v;
+const perks=[
+['p','Battery Pack','+20% power right now',()=>S.power=Math.min(100,S.power+20)],
+['p','Efficient Wiring','Power drains 20% slower',()=>M.drain*=.8],
+['p','Padlocked Cove','Foxy AI -4',A('X',-4)],
+['p','Soft Shoes','Bonnie and Chica AI -3',()=>{M.ai.B-=3;M.ai.C-=3}],
+['p','Fast Clock','Hours are 15% shorter',()=>M.hour*=.85],
+['p','Heavy Doors','Doors use 50% less power',()=>M.door*=.5],
+['n','Overcharged Lights','Lights use double power',()=>M.light*=2],
+['n','Rowdy Band','Bonnie and Chica AI +3',()=>{M.ai.B+=3;M.ai.C+=3}],
+['n','Leaky Battery','Power drains 25% faster',()=>M.drain*=1.25],
+['n','Slow Clock','Hours are 20% longer',()=>M.hour*=1.2],
+['n','Hungry Foxy','Foxy AI +4',A('X',4)],
+['n','Cranky Freddy','Freddy AI +4',A('F',4)],
+['m','Free Doors, Dim Bulbs','Doors cost nothing, lights cost 2.5x',()=>{M.door=0;M.light*=2.5}],
+['m','Power Loan','+30% power now, drain 30% faster',()=>{S.power=Math.min(100,S.power+30);M.drain*=1.3}],
+['m','Quiet Cams, Loud Bonnie','Cameras cost 70% less, Bonnie AI +4',()=>{M.cam*=.3;M.ai.B+=4}],
+['m','Foxy Deal','Foxy AI -5, Chica AI +4',()=>{M.ai.X-=5;M.ai.C+=4}],
+['m','Overtime','Hours 25% shorter, drain 15% faster',()=>{M.hour*=.75;M.drain*=1.15}],
+['m','Cam Strain','Freddy AI -4, cameras cost double',()=>{M.ai.F-=4;M.cam*=2}]];
+
+// ---- Flow ----
+const show=h=>{ov.innerHTML=h;ov.style.display='flex'},hide=()=>ov.style.display='none';
+function start(n,keep){
+ const pk=keep?S.perks:[];
+ S={night:n,hour:0,t:0,power:100,door:{L:0,R:0},light:{L:0,R:0},cam:0,room:'1A',pos:{B:'1A',C:'1A',F:'1A'},foxy:0,bangs:0,run:0,out:0,acc:{B:0,C:0,F:0,X:0},pause:0,over:0,perks:pk,use:1};
+ if(!keep)M={drain:1,door:1,light:1,cam:1,hour:1,ai:{B:0,C:0,F:0,X:0}};
+ hide();offer();
+}
+function offer(){
+ S.pause=1;
+ const rough=S.hour>=2&&Math.random()<.25;
+ const pool=perks.filter(p=>rough?p[0]=='n':p[0]!='n').sort(()=>Math.random()-.5).slice(0,3);
+ show(`<h2>${rough?'ROUGH HOUR: everything on offer is bad':(S.hour||12)+' AM: pick one'}</h2><div class="row">`+
+  pool.map((p,i)=>`<div class="card ${p[0]}" data-i="${i}"><b>${p[1]}</b><br>${p[2]}</div>`).join('')+'</div>');
+ ov.querySelectorAll('.card').forEach(c=>c.onclick=()=>{const p=pool[c.dataset.i];p[3]();S.perks.push(p[1]);hide();S.pause=0;});
+}
+function win(){
+ S.over=1;snd('Random Sounds/6AM.wav');
+ show(`<h2>6 AM: Night ${S.night+1} survived</h2><p>Perks so far: ${S.perks.join(', ')||'none'}</p><button id="go">Next Night (harder, perks kept)</button>`);
+ $('go').onclick=()=>start(S.night+1,true);
+}
+function lose(w){
+ S.over=1;snd('Animatronics/FreddyScare.wav');
+ show(`<h2>${w}</h2><p>You reached ${S.hour||12} AM on Night ${S.night+1}.</p><button id="go">New Run</button>`);
+ $('go').onclick=()=>start(0);
+}
+const lvl=k=>Math.max(0,Math.min(20,BASE[k]+S.night*2+S.hour*.8+M.ai[k]));
+
+function tick(k){
+ const roll=Math.random()*20<lvl(k);
+ if(k=='X'){if(S.run)return;if(roll&&!S.cam){if(S.foxy<3)S.foxy++;else S.run=6;}return;}
+ const side=k=='B'?'L':'R',p=S.pos[k];
+ if(p=='D'+side){
+  if(S.door[side]){S.pos[k]=k=='B'?'1B':'4A';}
+  else if(!S.cam)lose(NM[k]+' got you');
+  return;
+ }
+ if(!roll)return;
+ if(k=='F'&&S.cam&&S.room==p)return; // Freddy holds still while watched
+ const o=ADJ[k][p];S.pos[k]=o[Math.random()*o.length|0];
+}
+function step(dt){
+ S.t+=dt;
+ if(S.t>=75*M.hour){S.t=0;S.hour++;if(S.hour>=6)return win();offer();return;}
+ S.use=1+(S.door.L+S.door.R)*M.door+(S.light.L+S.light.R)*M.light+S.cam*M.cam;
+ if(S.power>0){S.power=Math.max(0,S.power-.09*M.drain*S.use*dt);
+  if(S.power==0){S.door={L:0,R:0};S.light={L:0,R:0};S.cam=0;}}
+ else{S.out+=dt;if(S.out>10)return lose('Power out');}
+ if(S.run>0){S.run-=dt;if(S.run<=0){S.run=0;
+  if(S.door.L){S.power=Math.max(0,S.power-(1+5*S.bangs));S.bangs++;S.foxy=1;snd('Animatronics/Knocking.wav');}
+  else return lose('Foxy got you');}}
+ for(const k of 'BCFX'){S.acc[k]+=dt;if(S.acc[k]>=IV[k]){S.acc[k]=0;tick(k);if(S.over)return;}}
+}
+
+// ---- Drawing (placeholder panels only; your own textures replace them when found) ----
+function drawCam(){
+ const f=camFile(S.room),im=img(f);
+ if(im)g.drawImage(im,0,54,960,432);
+ else{g.fillStyle='#222';g.fillRect(0,54,960,432);g.fillStyle='#888';g.font='18px monospace';
+  g.fillText('['+ROOMS[S.room]+'] image not found:',30,100);g.fillText(f,30,126);
+  const o=occ(S.room).map(k=>NM[k]);if(S.room=='1C')o.push('Foxy stage '+S.foxy);
+  g.fillStyle='#c55';g.fillText('Here: '+(o.join(', ')||'nobody'),30,166);}
+ const st=img('Textures/Static/Static('+(1+(frm>>1)%8)+').png');
+ if(st){g.globalAlpha=.25;g.drawImage(st,0,0,960,540);g.globalAlpha=1;}
+ g.fillStyle='#fff';g.font='22px monospace';g.fillText('CAM '+S.room,20,40);
+}
+function drawOffice(){
+ g.fillStyle='#111';g.fillRect(0,54,960,432);
+ g.fillStyle='#555';g.font='16px monospace';g.fillText('(office art not mapped yet)',360,280);
+ for(const s of 'LR'){
+  const x=s=='L'?40:760;
+  g.fillStyle=S.door[s]?'#556':'#000';g.fillRect(x,100,160,340);
+  g.strokeStyle='#444';g.strokeRect(x,100,160,340);
+  if(S.light[s]){g.fillStyle='rgba(238,238,136,.25)';g.fillRect(x,100,160,340);
+   const who='BCF'.split('').filter(k=>S.pos[k]=='D'+s).map(k=>NM[k]);
+   g.fillStyle='#f55';g.font='24px monospace';g.fillText(who.join(' '),x+10,280);}
+ }
+ if(S.run>0&&frm%20<12){g.fillStyle='#f55';g.font='28px monospace';g.fillText('FOXY IS RUNNING!',340,90);}
+}
+function draw(){
+ g.fillStyle='#050505';g.fillRect(0,0,960,540);
+ S.cam?drawCam():drawOffice();
+ if(S.power<=0){g.fillStyle='rgba(0,0,0,.7)';g.fillRect(0,0,960,540);}
+ $('hud').textContent=`${S.hour||12} AM | Night ${S.night+1} | Power ${Math.ceil(S.power)}% | Usage ${Math.round(S.use||1)}`;
+ $('pk').textContent='Perks: '+(S.perks.join(', ')||'none');
+ document.querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a;
+  b.classList.toggle('on',!!(a=='cam'?S.cam:a[0]=='d'?S.door[a[1]]:S.light[a[1]]));});
+ $('rooms').style.visibility=S.cam?'visible':'hidden';
+}
+
+// ---- Input ----
+function act(a){
+ if(S.pause||S.over)return;
+ if(a=='cam'){if(S.power>0)S.cam^=1;return;}
+ if(S.power<=0)return;
+ const t=a[0],s=a[1];(t=='d'?S.door:S.light)[s]^=1;
+ if(t=='d')snd('Random Sounds/Door.wav');
+}
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a));
+Object.keys(ROOMS).forEach(r=>{const b=document.createElement('button');b.textContent=r;b.onclick=()=>{S.room=r};$('rooms').appendChild(b);});
+addEventListener('keydown',e=>{const m={q:'dL',a:'lL',e:'dR',d:'lR',' ':'cam'}[e.key.toLowerCase()];if(m){e.preventDefault();act(m);}});
+
+let last=performance.now();
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;frm++;
+ if(!S.pause&&!S.over)step(dt);draw();requestAnimationFrame(loop);}
+start(0);requestAnimationFrame(loop);
+</script></body></html>
