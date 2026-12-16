@@ -939,6 +939,12 @@ document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a))
  b.onclick=()=>{if(S.room!=r){S.room=r;if(S.cam){S.camFlash=.18;snd('Random Sounds/Camera(9).wav',.45);if(S.coveRewind&&r=='1C'&&S.foxy>0)S.foxy--;}}};
  $('floorplan').appendChild(b);
 });
+document.addEventListener('click',e=>{
+ if(e.target instanceof Element){
+  const clickedButton=e.target.closest('button');
+  if(clickedButton)clickedButton.blur();
+ }
+});
 cv.addEventListener('pointermove',e=>{
  if(S.cam||S.scare)return;
  const rect=cv.getBoundingClientRect();
