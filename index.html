@@ -66,6 +66,23 @@ kbd{min-width:clamp(20px,2.2cqw,30px);padding:clamp(2px,.3cqw,5px) clamp(3px,.4c
 #ov{position:fixed;inset:0;z-index:10;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px}
 #ov .result-button{appearance:none;padding:10px 18px;background:linear-gradient(145deg,#292e27,#111510);border:1px solid #98a28f;color:#f0f3e8;font:inherit;font-weight:bold;letter-spacing:.06em;box-shadow:0 3px 12px #000b}
 #ov .result-button:hover{background:linear-gradient(145deg,#3b4338,#1b211a);border-color:#d0d8c8}
+#asset-warning{position:absolute;z-index:9;top:clamp(8px,2cqw,20px);left:50%;transform:translateX(-50%);width:min(94%,520px);max-height:42%;overflow:auto;padding:10px 12px;background:rgba(38,13,11,.96);border:1px solid #d36e5c;box-shadow:0 3px 14px #000d;color:#ffe1d8;font-size:clamp(9px,1cqw,13px);line-height:1.35}
+#asset-warning[hidden],#asset-loading[hidden]{display:none}
+.asset-warning-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#asset-warning strong{color:#ffd2c5}
+#asset-warning details{margin-top:7px}
+#asset-warning summary{cursor:pointer;color:#f1b6a8}
+#asset-failure-list{max-height:22vh;overflow:auto;margin:5px 0 0;padding-left:22px;color:#edc6bc;font-size:11px;overflow-wrap:anywhere}
+#asset-dismiss{flex:none;padding:4px 8px;background:#281511;border:1px solid #b65f50;color:#ffe1d8;font:inherit;font-size:.9em}
+#asset-loading{position:fixed;inset:0;z-index:50;padding:18px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 20%,#252823 0,#111310 58%,#070807 100%)}
+.asset-loading-panel{width:min(480px,100%);padding:clamp(18px,4vw,32px);background:linear-gradient(145deg,#1d211a,#090b09);border:1px solid #969e8d;box-shadow:inset 0 0 0 2px #10130f,0 12px 40px #000;color:#e0e5d8}
+.asset-loading-eyebrow{margin:0 0 10px;color:#aab29f;font-size:11px;letter-spacing:.18em}
+.asset-loading-panel h1{margin:0;color:#e2e8d9;font-size:clamp(18px,4vw,25px);letter-spacing:.1em}
+#asset-progress-label{margin:15px 0 8px;color:#c9d3be;font-size:13px}
+#asset-progress{width:100%;height:8px;accent-color:#b4c39f}
+#asset-loading-note{min-height:2.6em;margin:8px 0 16px;color:#aab29f;font-size:11px;line-height:1.4}
+#asset-start{min-height:36px;padding:7px 12px;background:linear-gradient(145deg,#30372b,#151912);border:1px solid #858e78;color:#e3e8da;font:bold 12px "Courier New",monospace}
+#asset-start:hover,#asset-start:focus-visible{background:linear-gradient(145deg,#414b37,#1a2017);border-color:#e0cc7d;outline:2px solid #e0cc7d;outline-offset:2px}
 #debug-menu{position:fixed;inset:0;z-index:30;padding:clamp(10px,3vw,34px);display:grid;place-items:center;background:rgba(0,0,0,.86);backdrop-filter:blur(5px)}
 #debug-menu[hidden]{display:none}
 .debug-panel{width:min(920px,100%);max-height:90vh;overflow:auto;padding:clamp(14px,2.4vw,24px);background:linear-gradient(145deg,#1d211a,#090b09);border:1px solid #969e8d;box-shadow:inset 0 0 0 2px #10130f,0 12px 40px #000;color:#e0e5d8}
@@ -190,12 +207,12 @@ kbd{border-color:#7a8175;background:#171a16;color:#e1e4d9}
   <div id="perk-list" role="list" hidden></div>
  </section>
  <section id="status-hud" class="hud-panel" aria-label="Night and time">
-  <div class="status-row"><img id="night-label" class="pixel-art" src="assets/Textures/Resources/Night.png" alt="Night"><span id="night-value" class="status-value">1</span></div>
-  <div class="status-row"><img id="clock-icon" class="pixel-art" src="assets/Textures/Resources/Clock.png" alt=""><span id="time-value" class="status-value">12 AM</span></div>
+  <div class="status-row"><img id="night-label" class="pixel-art" src="assets/Textures/Resources/Night.png" data-game-image="Textures/Resources/Night.png" alt="Night"><span id="night-value" class="status-value">1</span></div>
+  <div class="status-row"><img id="clock-icon" class="pixel-art" src="assets/Textures/Resources/Clock.png" data-game-image="Textures/Resources/Clock.png" alt=""><span id="time-value" class="status-value">12 AM</span></div>
  </section>
  <section id="power-hud" aria-label="Power and usage">
-  <div class="power-row"><img id="power-label" class="pixel-art" src="assets/Textures/Resources/GUI/207.png" alt="Power left:"><span id="power-value" class="status-value">100</span><img id="power-percent" class="pixel-art" src="assets/Textures/Resources/GUI/208.png" alt="percent"></div>
-  <div class="power-row"><img id="usage-label" class="pixel-art" src="assets/Textures/Resources/GUI/209.png" alt="Usage:"><img id="usage-bars" class="pixel-art" src="assets/Textures/Resources/GUI/212.png" data-level="1" alt="Usage level 1"></div>
+  <div class="power-row"><img id="power-label" class="pixel-art" src="assets/Textures/Resources/GUI/207.png" data-game-image="Textures/Resources/GUI/207.png" alt="Power left:"><span id="power-value" class="status-value">100</span><img id="power-percent" class="pixel-art" src="assets/Textures/Resources/GUI/208.png" data-game-image="Textures/Resources/GUI/208.png" alt="percent"></div>
+  <div class="power-row"><img id="usage-label" class="pixel-art" src="assets/Textures/Resources/GUI/209.png" data-game-image="Textures/Resources/GUI/209.png" alt="Usage:"><img id="usage-bars" class="pixel-art" src="assets/Textures/Resources/GUI/212.png" data-game-image="Textures/Resources/GUI/212.png" data-level="1" alt="Usage level 1"></div>
    <span id="backup-lock-status" aria-live="polite" hidden></span>
  </section>
  <div id="office-controls" aria-label="Office controls">
@@ -223,6 +240,13 @@ kbd{border-color:#7a8175;background:#171a16;color:#e1e4d9}
    <span class="office-marker">YOU ARE HERE</span>
   </div>
  </section>
+ <aside id="asset-warning" hidden role="alert" aria-live="polite">
+  <div class="asset-warning-heading">
+   <div><strong>GAME IMAGE WARNING</strong><br><span id="asset-warning-summary"></span></div>
+   <button id="asset-dismiss" type="button">Dismiss</button>
+  </div>
+  <details><summary>View affected image files</summary><ul id="asset-failure-list"></ul></details>
+ </aside>
 </main>
 <div id="debug-menu" hidden>
  <section class="debug-panel" role="dialog" aria-modal="true" aria-labelledby="debug-title">
@@ -273,6 +297,16 @@ kbd{border-color:#7a8175;background:#171a16;color:#e1e4d9}
  </section>
 </div>
 <div id="ov"></div>
+<div id="asset-loading" role="dialog" aria-modal="true" aria-labelledby="asset-loading-title">
+  <section class="asset-loading-panel">
+   <p class="asset-loading-eyebrow">SECURITY CAMERA IMAGE SYSTEM</p>
+   <h1 id="asset-loading-title">Preparing the night shift</h1>
+   <p id="asset-progress-label" aria-live="polite">Checking game images…</p>
+   <progress id="asset-progress" max="1" value="0" aria-label="Game image preload progress"></progress>
+   <p id="asset-loading-note">Loading cameras, office views, controls, and scare animations.</p>
+   <button id="asset-start" type="button">Start now; load images in background</button>
+  </section>
+</div>
 <script>
 // ---- Config: put the "Textures" and "Sounds" folders inside an "assets" folder next to this file ----
 const ROOT='assets/',$=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),ov=$('ov');
@@ -309,18 +343,95 @@ const scareSequences={
  ]
 };
 
-// ---- Asset helpers (everything falls back to plain placeholders if a file is missing) ----
-const imgs={};
-const failedImgs=new Set();
+// ---- Image preload and diagnostics ----
+const imgs={},failedImgs=new Set(),imageErrors=new Map(),preloadedImagePaths=new Set(),unlistedImagePaths=new Set();
+const assetWarning=$('asset-warning'),assetLoading=$('asset-loading'),assetProgress=$('asset-progress');
+const assetProgressLabel=$('asset-progress-label'),assetLoadingNote=$('asset-loading-note');
+let imagePreloadManifest=new Set(),imagePreloadStarted=false,gameStarted=false,assetWarningsDismissed=false;
+function updateAssetWarning(){
+ const failures=[...imageErrors.entries()];
+ $('asset-warning-summary').textContent=failures.length+' game image'+(failures.length==1?' is':'s are')+' unavailable; the game can continue with placeholders.';
+ const list=$('asset-failure-list');list.replaceChildren();
+ failures.forEach(([path,reason])=>{const item=document.createElement('li');item.textContent=path+' — '+reason;list.appendChild(item);});
+ assetWarning.hidden=!failures.length||assetWarningsDismissed;
+}
+function reportImageFailure(path,reason){
+ failedImgs.add(path);imageErrors.set(path,reason);assetWarningsDismissed=false;
+ console.error('Game image unavailable:',path,reason);updateAssetWarning();
+}
 function img(p){
+ if(imagePreloadStarted&&!imagePreloadManifest.has(p)&&!unlistedImagePaths.has(p)){
+  unlistedImagePaths.add(p);imageErrors.set(p,'Not included in the startup preload manifest.');assetWarningsDismissed=false;
+  console.error('Game image was not listed for preload:',p);updateAssetWarning();
+ }
  if(!(p in imgs)){
   const i=new Image();
-  i.onerror=()=>{failedImgs.add(p);console.error('Image asset failed to load:',p)};
+  i.onload=()=>{preloadedImagePaths.add(p);failedImgs.delete(p);if(!unlistedImagePaths.has(p))imageErrors.delete(p);updateAssetWarning();};
+  i.onerror=()=>reportImageFailure(p,'Image request or decode failed.');
   i.src=ROOT+encodeURI(p);imgs[p]=i;
  }
  const i=imgs[p];
  return i.complete&&i.naturalWidth?i:null;
 }
+function startGame(){
+ if(gameStarted)return;
+ gameStarted=true;assetLoading.hidden=true;start(0);requestAnimationFrame(loop);
+}
+async function preloadGameImages(){
+ if(imagePreloadStarted)return;
+ imagePreloadStarted=true;
+ const paths=createImageManifest(),pending=new Set(paths),settled=new Set(),controllers=new Set();
+ imagePreloadManifest=new Set(paths);
+ const concurrency=Math.min(6,paths.length),startedAt=performance.now();
+ let next=0,timedOut=false,finished=false;
+ assetProgress.max=paths.length||1;assetProgress.value=0;
+ function updateProgress(){
+  assetProgress.value=settled.size;
+  assetProgressLabel.textContent='Preloading game images: '+settled.size+' / '+paths.length+' complete'+(imageErrors.size?' ('+imageErrors.size+' warning'+(imageErrors.size==1?'':'s')+')':'');
+ }
+ function finish(){
+  if(finished)return;
+  finished=true;
+  assetLoadingNote.textContent='Image check completed in '+((performance.now()-startedAt)/1000).toFixed(1)+' seconds.';
+  assetProgressLabel.textContent='Image preload complete: '+preloadedImagePaths.size+' available, '+imageErrors.size+' warning'+(imageErrors.size==1?'':'s')+'.';
+  assetProgress.value=paths.length;assetLoading.hidden=true;startGame();updateAssetWarning();
+ }
+ function settle(path,reason){
+  if(settled.has(path))return;
+  settled.add(path);pending.delete(path);
+  if(reason)reportImageFailure(path,reason);
+  else{preloadedImagePaths.add(path);if(!failedImgs.has(path))imageErrors.delete(path);}
+  updateProgress();
+  if(settled.size==paths.length)finish();
+ }
+ const deadline=setTimeout(()=>{
+  if(finished)return;
+  timedOut=true;
+  for(const path of pending){settled.add(path);imageErrors.set(path,'Preload deadline reached; image may still load when needed.');}
+  pending.clear();assetWarningsDismissed=false;updateProgress();updateAssetWarning();
+  controllers.forEach(controller=>controller.abort());
+  finish();
+ },25000);
+ async function worker(){
+  while(!timedOut&&next<paths.length){
+   const path=paths[next++],controller=new AbortController();controllers.add(controller);
+   try{
+    const response=await fetch(ROOT+encodeURI(path),{cache:'force-cache',signal:controller.signal});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const type=(response.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
+    if(type&&type!='image/png')throw new Error('Expected image/png, received '+type);
+    if(response.body){const reader=response.body.getReader();while(!(await reader.read()).done){}}
+    else await response.arrayBuffer();
+    settle(path,null);
+   }catch(error){if(!timedOut)settle(path,error.name=='AbortError'?'Preload canceled':error.message);}
+   finally{controllers.delete(controller);}
+  }
+ }
+ if(paths.length)Promise.all(Array.from({length:concurrency},worker)).then(()=>{if(!finished){clearTimeout(deadline);finish();}});
+ else{clearTimeout(deadline);finish();}
+}
+$('asset-start').addEventListener('click',startGame);
+$('asset-dismiss').addEventListener('click',()=>{assetWarningsDismissed=true;assetWarning.hidden=true;});
 const sounds={};
 function snd(p,volume=.5){
  if(!sounds[p]){
@@ -361,13 +472,13 @@ function perkSelectSound(){
  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.035,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+.16);
  source.connect(gain);gain.connect(switchContext.destination);source.start(now);source.stop(now+.17);
 }
-const occ=r=>'BCF'.split('').filter(k=>S.pos[k]==r);
-function camFile(r){
- const o=occ(r),base='Textures/Rooms/'+ROOMS[r]+'/',has=k=>o.includes(k);
+const occ=(r,state=S)=>'BCF'.split('').filter(k=>state.pos[k]==r);
+function camFile(r,state=S){
+ const o=occ(r,state),base='Textures/Rooms/'+ROOMS[r]+'/',has=k=>o.includes(k);
  if(r=='1A'){const b=has('B'),c=has('C'),f=has('F');
-  const image=b&&c&&f?(S.cam?'AllLook':'All'):b&&f?'Bonnie+Freddy':c&&f?'Chica+Freddy':f?(S.cam?'FreddyLook':'Freddy'):'Empty';
+  const image=b&&c&&f?(state.cam?'AllLook':'All'):b&&f?'Bonnie+Freddy':c&&f?'Chica+Freddy':f?(state.cam?'FreddyLook':'Freddy'):'Empty';
   return base+image+'.png';}
- if(r=='1C')return base+'Foxy('+(S.foxy+1)+').png';
+ if(r=='1C')return base+'Foxy('+(state.foxy+1)+').png';
  if(r=='1B')return base+(has('B')?'Bonnie':has('C')?'Chica':has('F')?'Freddy':'Normal')+'.png';
  if(r=='5')return base+(has('B')?'Bonnie':has('C')||has('F')?'Animatronics':'Normal')+'.png';
  if(r=='2A')return base+(has('B')?'Bonnie':has('F')?'Dark':'Regular')+'.png';
@@ -378,6 +489,35 @@ function camFile(r){
  if(r=='7')return base+(has('C')?'Chica':has('F')?'Freddy':'Normal')+'.png';
  const who=has('B')?'Bonnie':has('C')?'Chica':has('F')?'Freddy':null;
  return base+(who||(r=='2A'?'Regular':'Normal'))+'.png';
+}
+function doorImageName(side,frame){
+ if(side=='R')return 'Right('+frame+').png';
+ if(frame==1)return 'left(1a).png';
+ if(frame==2)return 'Left(1b).png';
+ return frame==3?'left(3.png':'left('+frame+').png';
+}
+const OFFICE_IMAGE_ROOT='Textures/Security Room + Animations/';
+const OFFICE_SCENE_IMAGES=['39.png','225.png','58.png','227.png','127.png'];
+const USAGE_IMAGE_FILES={1:'212.png',2:'213.png',3:'214.png',4:'456.png',5:'455.png'};
+function createImageManifest(){
+ const paths=new Set([
+  ...[...document.querySelectorAll('[data-game-image]')].map(element=>element.dataset.gameImage),
+  ...Object.values(USAGE_IMAGE_FILES).map(file=>'Textures/Resources/GUI/'+file),
+  ...Object.values(scareSequences).flat(),
+  ...Array.from({length:8},(_,i)=>'Textures/Static/Static('+(i+1)+').png'),
+  ...OFFICE_SCENE_IMAGES.map(file=>OFFICE_IMAGE_ROOT+file)
+ ]);
+ for(const room of Object.keys(ROOMS)){
+  for(let mask=0;mask<8;mask++){
+   const pos={};
+   'BCF'.split('').forEach((key,index)=>pos[key]=mask&(1<<index)?room:'');
+   for(let foxy=0;foxy<4;foxy++){
+    for(let cam=0;cam<2;cam++)paths.add(camFile(room,{pos,foxy,cam}));
+   }
+  }
+ }
+ for(const side of 'LR')for(let frame=1;frame<=13;frame++)paths.add(OFFICE_IMAGE_ROOT+'Doors/'+doorImageName(side,frame));
+ return [...paths];
 }
 
 // ---- Perks: [type, name, description, effect]  p = positive, n = negative, m = mixed ----
@@ -681,35 +821,37 @@ function drawOffice(){
  g.save();
  g.beginPath();g.rect(0,54,960,432);g.clip();
  g.translate(480+pan,270);g.scale(zoom,zoom);g.translate(-480,-270);
- const officePath='Textures/Security Room + Animations/';
  const leftThreat=S.pos.B=='DL',rightThreat=S.pos.C=='DR';
  let scene='39.png';
  if(S.light.L)scene=leftThreat?'225.png':'58.png';
  else if(S.light.R)scene=rightThreat?'227.png':'127.png';
 
- const background=img(officePath+scene);
+ const backgroundPath=OFFICE_IMAGE_ROOT+scene,background=img(backgroundPath);
  if(background)g.drawImage(background,0,54,960,432);
- else{g.fillStyle='#111';g.fillRect(0,54,960,432)}
+ else{
+  g.fillStyle='#111';g.fillRect(0,54,960,432);
+  g.fillStyle=failedImgs.has(backgroundPath)?'#ff8f7e':'#c3cabc';g.font='16px monospace';
+  g.fillText((failedImgs.has(backgroundPath)?'IMAGE ERROR: ':'LOADING IMAGE: ')+backgroundPath,24,100);
+ }
 
  if(S.light.L&&S.light.R){
-  const rightScene=img(officePath+(rightThreat?'227.png':'127.png'));
+  const rightScenePath=OFFICE_IMAGE_ROOT+(rightThreat?'227.png':'127.png'),rightScene=img(rightScenePath);
   if(rightScene)g.drawImage(rightScene,581,0,581,523,480,54,480,432);
+  else if(failedImgs.has(rightScenePath)){g.fillStyle='#ff8f7e';g.font='14px monospace';g.fillText('IMAGE ERROR: '+rightScenePath,492,100);}
  }
 
  for(const s of 'LR'){
   const left=s=='L',progress=S.doorProgress[s];
   if(progress>.01){
    const frame=Math.max(1,Math.min(13,1+Math.round(progress*12)));
-   const file=left?(frame==1?'left(1a).png':frame==2?'Left(1b).png':frame==3?'left(3.png':'left('+frame+').png'):'Right('+frame+').png';
-   const door=img(officePath+'Doors/'+file);
+   const doorPath=OFFICE_IMAGE_ROOT+'Doors/'+doorImageName(s,frame),door=img(doorPath);
    if(door){
     const scale=960/1162,x=(left?50:870)*scale;
     const width=(left?door.naturalWidth:250)*scale;
     g.drawImage(door,x,54,width,432);
-   }
+   }else if(failedImgs.has(doorPath)){g.fillStyle='#ff8f7e';g.font='12px monospace';g.fillText('DOOR IMAGE ERROR',left?20:820,510);}
   }
  }
- if(S.run>0&&frm%20<12){g.fillStyle='#f55';g.font='28px monospace';g.fillText('FOXY IS RUNNING!',340,90);}
  g.restore();
 }
 function draw(){
@@ -722,9 +864,10 @@ function draw(){
  if(time.textContent!=timeText)time.textContent=timeText;
  if(power.textContent!=powerText)power.textContent=powerText;
  const usage=Math.max(1,Math.min(5,Math.round(S.use||1))),usageImage=$('usage-bars');
- const usageFiles={1:'212.png',2:'213.png',3:'214.png',4:'456.png',5:'455.png'};
  if(usageImage.dataset.level!=usage){
-  usageImage.src=ROOT+'Textures/Resources/GUI/'+usageFiles[usage];
+  const usagePath='Textures/Resources/GUI/'+USAGE_IMAGE_FILES[usage];
+  usageImage.src=ROOT+encodeURI(usagePath);
+  usageImage.dataset.gameImage=usagePath;
   usageImage.dataset.level=usage;
   usageImage.alt='Usage level '+usage;
  }
@@ -831,7 +974,7 @@ addEventListener('keydown',e=>{
   return;
  }
  const editing=e.target instanceof Element&&e.target.closest('input,textarea,select,[contenteditable="true"]');
- if(!editing&&(e.key=='+'||e.code=='NumpadAdd')){e.preventDefault();openDebugMenu();return;}
+ if(!editing&&(e.key=='+'||e.code=='NumpadAdd'||(e.code=='Equal'&&e.shiftKey))){e.preventDefault();openDebugMenu();return;}
  if(e.target instanceof Element){
   if(e.key.toLowerCase()=='f'&&e.target.closest('#lure-control')){e.preventDefault();act('lure');return;}
   if(e.target.closest('button,[tabindex="0"],input,select,textarea,a'))return;
@@ -858,5 +1001,5 @@ let last=performance.now();
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;frm++;
  officeLookX+=(officeLookTarget-officeLookX)*Math.min(1,dt*8);
  if(!S.pause&&!S.over&&!debugMenuOpen)step(dt);draw();requestAnimationFrame(loop);}
-start(0);requestAnimationFrame(loop);
+preloadGameImages();
 </script></body></html>
