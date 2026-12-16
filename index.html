@@ -102,6 +102,9 @@ kbd{border-color:#7a8175;background:#171a16;color:#e1e4d9}
 .room-label-full{display:none}
 .room-button.selected{background:linear-gradient(145deg,#772a24,#411a17);border:2px solid #dc6558;color:#fff;box-shadow:0 0 12px #d33a2c66}
 .room-button.selected small{color:#ffd2c9}
+.room-button.motion{box-shadow:0 0 0 1px #e6c45e,0 0 10px #d5ab4f99}
+.room-button.motion:after{content:"";position:absolute;right:4px;top:4px;width:5px;height:5px;border-radius:50%;background:#ffdf72;box-shadow:0 0 7px #ffcf42;animation:motion-pulse 1s steps(2,end) infinite}
+@keyframes motion-pulse{50%{opacity:.25}}
 .office-marker{position:absolute;z-index:1;left:52%;top:91%;transform:translate(-50%,-50%);color:#bfccad;font-size:clamp(6px,.72cqw,9px);letter-spacing:.12em;white-space:nowrap;text-shadow:0 1px 4px #000}
 .office-marker:before{content:"";display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:#a7c785;box-shadow:0 0 7px #94c568}
 @media(max-width:700px){
@@ -255,7 +258,8 @@ const occ=r=>'BCF'.split('').filter(k=>S.pos[k]==r);
 function camFile(r){
  const o=occ(r),base='Textures/Rooms/'+ROOMS[r]+'/',has=k=>o.includes(k);
  if(r=='1A'){const b=has('B'),c=has('C'),f=has('F');
-  return base+(b&&c&&f?'All':b&&f?'Bonnie+Freddy':c&&f?'Chica+Freddy':f?'Freddy':b&&c?'AllLook':b?'AllLook':c?'AllLook':'Empty')+'.png';}
+  const image=b&&c&&f?(S.cam?'AllLook':'All'):b&&f?'Bonnie+Freddy':c&&f?'Chica+Freddy':f?(S.cam?'FreddyLook':'Freddy'):'Empty';
+  return base+image+'.png';}
  if(r=='1C')return base+'Foxy('+(S.foxy+1)+').png';
  if(r=='1B')return base+(has('B')?'Bonnie':has('C')?'Chica':has('F')?'Freddy':'Normal')+'.png';
  if(r=='5')return base+(has('B')?'Bonnie':has('C')||has('F')?'Animatronics':'Normal')+'.png';
@@ -273,8 +277,11 @@ function camFile(r){
 const A=(k,v)=>()=>M.ai[k]+=v;
 const perks=[
 ['p','Battery Pack','+20% power right now',()=>S.power=Math.min(100,S.power+20)],
+['p','Spare Fuse','Each fuse restores 15% power once when the battery runs out',()=>S.fuseCharges++],
+['p','Motion Sensor','Highlights cameras with animatronic activity',()=>S.motionSensor=1],
 ['p','Efficient Wiring','Power drains 20% slower',()=>M.drain*=.8],
 ['p','Padlocked Cove','Foxy AI -4',A('X',-4)],
+['p','Quiet Servos','Animatronics move 20% less often',()=>M.move*=1.25],
 ['p','Soft Shoes','Bonnie and Chica AI -3',()=>{M.ai.B-=3;M.ai.C-=3}],
 ['p','Fast Clock','Hours are 15% shorter',()=>M.hour*=.85],
 ['p','Heavy Doors','Doors use 50% less power',()=>M.door*=.5],
@@ -283,9 +290,11 @@ const perks=[
 ['n','Leaky Battery','Power drains 25% faster',()=>M.drain*=1.25],
 ['n','Slow Clock','Hours are 20% longer',()=>M.hour*=1.2],
 ['n','Hungry Foxy','Foxy AI +4',A('X',4)],
+['n','Overeager Motors','Animatronics move 20% more often',()=>M.move/=1.2],
 ['n','Cranky Freddy','Freddy AI +4',A('F',4)],
 ['m','Free Doors, Dim Bulbs','Doors cost nothing, lights cost 2.5x',()=>{M.door=0;M.light*=2.5}],
 ['m','Power Loan','+30% power now, drain 30% faster',()=>{S.power=Math.min(100,S.power+30);M.drain*=1.3}],
+['m','Cove Rewind','Viewing Pirate Cove sends Foxy back one stage',()=>S.coveRewind=1],
 ['m','Quiet Cams, Loud Bonnie','Cameras cost 70% less, Bonnie AI +4',()=>{M.cam*=.3;M.ai.B+=4}],
 ['m','Foxy Deal','Foxy AI -5, Chica AI +4',()=>{M.ai.X-=5;M.ai.C+=4}],
 ['m','Overtime','Hours 25% shorter, drain 15% faster',()=>{M.hour*=.75;M.drain*=1.15}],
@@ -295,14 +304,16 @@ const perks=[
 const show=h=>{ov.innerHTML=h;ov.style.display='flex'},hide=()=>ov.style.display='none';
 function start(n,keep){
  const pk=keep?S.perks:[];
- S={night:n,hour:0,t:0,power:100,door:{L:0,R:0},doorProgress:{L:0,R:0},light:{L:0,R:0},cam:0,room:'1A',pos:{B:'1A',C:'1A',F:'1A'},foxy:0,bangs:0,run:0,out:0,acc:{B:0,C:0,F:0,X:0},pause:0,over:0,scare:null,perks:pk,use:1};
- if(!keep)M={drain:1,door:1,light:1,cam:1,hour:1,ai:{B:0,C:0,F:0,X:0}};
+ S={night:n,hour:0,t:0,power:100,door:{L:0,R:0},doorProgress:{L:0,R:0},light:{L:0,R:0},cam:0,camFlash:0,room:'1A',pos:{B:'1A',C:'1A',F:'1A'},foxy:0,bangs:0,run:0,out:0,acc:{B:0,C:0,F:0,X:0},pause:0,over:0,scare:null,perks:pk,use:1,fuseCharges:pk.filter(name=>name=='Spare Fuse').length,motionSensor:pk.includes('Motion Sensor')?1:0,coveRewind:pk.includes('Cove Rewind')?1:0};
+ if(!keep)M={drain:1,door:1,light:1,cam:1,hour:1,move:1,ai:{B:0,C:0,F:0,X:0}};
  hide();offer();
 }
 function offer(){
  S.pause=1;
  const rough=S.hour>=2&&Math.random()<.25;
- const pool=perks.filter(p=>rough?p[0]=='n':p[0]!='n').sort(()=>Math.random()-.5).slice(0,3);
+ const choices=perks.filter(p=>rough?p[0]=='n':p[0]!='n');
+ for(let i=choices.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[choices[i],choices[j]]=[choices[j],choices[i]];}
+ const pool=choices.slice(0,3);
  show(`<h2>${rough?'ROUGH HOUR: everything on offer is bad':(S.hour||12)+' AM: pick one'}</h2><div class="row">`+
   pool.map((p,i)=>{
    const category=p[0]=='p'?'BENEFICIAL':p[0]=='n'?'RISK':'TRADE-OFF';
@@ -342,19 +353,26 @@ const lvl=k=>Math.max(0,Math.min(20,BASE[k]+S.night*2+S.hour*.8+M.ai[k]));
 
 function tick(k){
  const roll=Math.random()*20<lvl(k);
- if(k=='X'){if(S.run)return;if(roll&&!S.cam){if(S.foxy<3){S.foxy++;if(S.foxy==3)snd('Animatronics/FoxySong.wav')}else{S.run=6;snd('Animatronics/FoxyRun.wav')}}return;}
+ if(k=='X'){if(S.run)return;if(roll&&(!S.cam||S.room!='1C')){if(S.foxy<3){S.foxy++;if(S.foxy==3)snd('Animatronics/FoxySong.wav')}else{S.run=6;snd('Animatronics/FoxyRun.wav')}}return;}
  const side=k=='B'?'L':'R',p=S.pos[k];
  if(p=='D'+side){
-  if(S.door[side]){S.pos[k]=k=='B'?'1B':'4A';snd('Animatronics/Steps.wav');}
-  else if(!S.cam)lose(NM[k]+' got you');
+  if(S.door[side]){
+   const retreats=k=='B'?['1B','2B','3','2A','5']:['4A','4B','7','1B'];
+   const retreat=retreats.find(room=>!Object.keys(S.pos).some(other=>other!=k&&S.pos[other]==room));
+   if(retreat)S.pos[k]=retreat;
+   snd('Animatronics/Steps.wav');
+  }else lose(NM[k]+' got you');
   return;
  }
  if(!roll)return;
  if(k=='F'&&S.cam&&S.room==p)return; // Freddy holds still while watched
- const o=ADJ[k][p];S.pos[k]=o[Math.random()*o.length|0];
+ if(k=='F'&&p=='1A'&&(S.pos.B=='1A'||S.pos.C=='1A'))return;
+ const o=ADJ[k][p].filter(room=>!Object.keys(S.pos).some(other=>other!=k&&S.pos[other]==room));
+ if(o.length)S.pos[k]=o[Math.random()*o.length|0];
 }
 function step(dt){
  S.t+=dt;
+ S.camFlash=Math.max(0,S.camFlash-dt);
  for(const side of 'LR'){
   const target=S.door[side]?1:0;
   S.doorProgress[side]+=(target-S.doorProgress[side])*Math.min(1,dt*6);
@@ -363,12 +381,13 @@ function step(dt){
  if(S.t>=75*M.hour){S.t=0;S.hour++;if(S.hour>=6)return win();offer();return;}
  S.use=1+(S.door.L+S.door.R)*M.door+(S.light.L+S.light.R)*M.light+S.cam*M.cam;
  if(S.power>0){S.power=Math.max(0,S.power-.09*M.drain*S.use*dt);
+  if(S.power==0&&S.fuseCharges>0){S.power=15;S.fuseCharges--;}
   if(S.power==0){S.door={L:0,R:0};S.light={L:0,R:0};S.cam=0;stopAmbience();snd('Random Sounds/PowerOut.wav');}}
  else{S.out+=dt;if(S.out>10)return lose('Power out');}
  if(S.run>0){S.run-=dt;if(S.run<=0){S.run=0;
   if(S.door.L){S.power=Math.max(0,S.power-(1+5*S.bangs));S.bangs++;S.foxy=1;snd('Animatronics/Knocking.wav');}
   else return lose('Foxy got you');}}
- for(const k of 'BCFX'){S.acc[k]+=dt;if(S.acc[k]>=IV[k]){S.acc[k]=0;tick(k);if(S.over)return;}}
+ for(const k of 'BCFX'){S.acc[k]+=dt;if(S.acc[k]>=IV[k]*M.move){S.acc[k]=0;tick(k);if(S.over)return;}}
 }
 
 // ---- Drawing (placeholder panels only; your own textures replace them when found) ----
@@ -381,7 +400,7 @@ function drawCam(){
   if(failed)g.fillText(f,30,126);
   else{const o=occ(S.room).map(k=>NM[k]);if(S.room=='1C')o.push('Foxy stage '+S.foxy);g.fillText('Here: '+(o.join(', ')||'nobody'),30,146);}}
  const st=img('Textures/Static/Static('+(1+(frm>>1)%8)+').png');
- if(st){g.globalAlpha=.25;g.drawImage(st,0,0,960,540);g.globalAlpha=1;}
+ if(st){g.globalAlpha=.12+.68*Math.min(1,S.camFlash/.24);g.drawImage(st,0,0,960,540);g.globalAlpha=1;}
  g.fillStyle='#fff';g.font='22px monospace';g.fillText('CAM '+S.room,20,40);
 }
 function drawOffice(){
@@ -473,6 +492,9 @@ function draw(){
  document.querySelectorAll('#rooms [data-room]').forEach(b=>{
    const active=b.dataset.room==S.room;
    b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));
+   const detected=S.motionSensor&&(occ(b.dataset.room).length>0||(b.dataset.room=='1C'&&S.foxy>0));
+   b.classList.toggle('motion',!!detected);
+   b.setAttribute('aria-label','Camera '+b.dataset.room+', '+ROOMS[b.dataset.room]+(detected?', motion detected':''));
   });
 }
 
@@ -483,6 +505,7 @@ function act(a){
   if(S.power>0){
    S.cam^=1;
    snd('Random Sounds/Camera(9).wav',.55);
+   if(S.cam){S.camFlash=.24;if(S.coveRewind&&S.room=='1C'&&S.foxy>0)S.foxy--;}
   }else snd('Random Sounds/JammedButton.wav',.55);
   return;
  }
@@ -499,7 +522,7 @@ document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a))
  b.setAttribute('aria-label','Camera '+r+', '+ROOMS[r].replace('/',' '));
  b.title='Camera '+r+' - '+ROOMS[r].replace('/',' ');
  b.innerHTML='<span>CAM '+r+'</span><small><span class="room-label-short">'+CAMERA_SHORT_LABELS[r]+'</span><span class="room-label-full">'+CAMERA_LABELS[r]+'</span></small>';
- b.onclick=()=>{if(S.room!=r){S.room=r;if(S.cam)snd('Random Sounds/Camera(9).wav',.45)}};
+ b.onclick=()=>{if(S.room!=r){S.room=r;if(S.cam){S.camFlash=.18;snd('Random Sounds/Camera(9).wav',.45);if(S.coveRewind&&r=='1C'&&S.foxy>0)S.foxy--;}}};
  $('floorplan').appendChild(b);
 });
 cv.addEventListener('pointermove',e=>{
