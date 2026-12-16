@@ -18,6 +18,8 @@ body{margin:0;min-height:100vh;background:#050505;color:#eee;font:14px "Courier 
 .perk-entry{min-width:0;border:1px solid #51574d;background:#131611}
 .perk-chip{width:100%;min-height:30px;padding:5px 7px;display:flex;align-items:center;gap:7px;border:1px solid #777;background:#11140f;color:#e5e9df;text-align:left;font:clamp(9px,1.02cqw,14px) "Courier New",monospace}
 .perk-chip:focus-visible{outline:2px solid #e0cc7d;outline-offset:-2px}
+.perk-name{min-width:0;overflow-wrap:anywhere}
+.perk-stack-count{margin-left:auto;padding:2px 5px;flex:none;border:1px solid #6c7565;background:#20251d;color:#e0e5d8;font-size:.86em;white-space:nowrap}
 .perk-description{display:none;padding:5px 7px 7px;color:#c3cabc;font-size:clamp(8px,.86cqw,12px);line-height:1.3;overflow-wrap:anywhere;border-top:1px solid #40463b}
 .perk-entry:hover .perk-description,.perk-entry.tip-open .perk-description,.perk-entry:focus-within .perk-description{display:block}
 .perk-chip.p{border-color:#478b63}.perk-chip.n{border-color:#a34a4a}.perk-chip.m{border-color:#b29c48}
@@ -534,7 +536,7 @@ const perks=[
 ['p','Quiet Servos','Animatronics move 20% less often',()=>M.move*=1.25],
 ['p','Soft Shoes','Bonnie and Chica AI -3',()=>{M.ai.B-=3;M.ai.C-=3}],
 ['p','Fast Clock','Hours are 15% shorter',()=>M.hour*=.85],
-['p','Heavy Doors','Doors use 50% less power',()=>M.door*=.5],
+['p','Heavy Doors','Each copy reduces door power use by 35%',()=>M.door*=.65],
 ['n','Overcharged Lights','Lights use double power',()=>M.light*=2],
 ['n','Rowdy Band','Bonnie and Chica AI +3',()=>{M.ai.B+=3;M.ai.C+=3}],
 ['n','Leaky Battery','Power drains 25% faster',()=>M.drain*=1.25],
@@ -542,14 +544,17 @@ const perks=[
 ['n','Hungry Foxy','Foxy AI +4',A('X',4)],
 ['n','Overeager Motors','Animatronics move 20% more often',()=>M.move/=1.2],
 ['n','Cranky Freddy','Freddy AI +4',A('F',4)],
-['m','Free Doors, Dim Bulbs','Doors cost nothing, lights cost 2.5x',()=>{M.door=0;M.light*=2.5}],
 ['m','Power Loan','+30% power now, drain 30% faster',()=>{S.power=Math.min(100,S.power+30);M.drain*=1.3}],
 ['m','Cove Rewind','Viewing Pirate Cove sends Foxy back one stage',()=>S.coveRewind=1],
-['m','Second Wind','Per copy, each new hour restores 6% power and adds +1 AI to every animatronic',()=>S.secondWind++],
+['m','Second Wind','Per copy, each new hour restores 5% power and adds +1 AI to every animatronic',()=>S.secondWind++],
 ['m','Quiet Cams, Loud Bonnie','Cameras cost 70% less, Bonnie AI +4',()=>{M.cam*=.3;M.ai.B+=4}],
 ['m','Foxy Deal','Foxy AI -5, Chica AI +4',()=>{M.ai.X-=5;M.ai.C+=4}],
 ['m','Overtime','Hours 25% shorter, drain 15% faster',()=>{M.hour*=.75;M.drain*=1.15}],
 ['m','Cam Strain','Freddy AI -4, cameras cost double',()=>{M.ai.F-=4;M.cam*=2}]];
+const debugOnlyPerks=[
+ ['m','Free Doors, Dim Bulbs','Doors cost nothing, lights cost 2.5x',()=>{M.door=0;M.light*=2.5}]
+];
+const allPerks=[...perks,...debugOnlyPerks];
 
 function applyPerk(perk){perk[3]();S.perks.push(perk[1]);}
 
@@ -599,9 +604,9 @@ const debugMenu=$('debug-menu'),debugPerkSelect=$('debug-perk-select');
 const debugGroups={p:'Beneficial',n:'Risk',m:'Trade-off'};
 for(const [type,label] of Object.entries(debugGroups)){
  const group=document.createElement('optgroup');group.label=label;
- perks.forEach((perk,index)=>{
+ allPerks.forEach((perk,index)=>{
   if(perk[0]!=type)return;
-  const option=document.createElement('option');option.value=String(index);option.textContent=perk[1];group.appendChild(option);
+  const option=document.createElement('option');option.value=String(index);option.textContent=perk[1]+(index>=perks.length?' (debug only)':'');group.appendChild(option);
  });
  debugPerkSelect.appendChild(group);
 }
@@ -628,7 +633,7 @@ function closeDebugMenu(restoreFocus=true){
 $('debug-close').addEventListener('click',()=>closeDebugMenu());
 debugMenu.addEventListener('pointerdown',e=>{if(e.target===debugMenu)closeDebugMenu();});
 $('debug-apply-perk').addEventListener('click',()=>{
- const index=Number(debugPerkSelect.value),perk=perks[index];
+ const index=Number(debugPerkSelect.value),perk=allPerks[index];
  if(!debugPerkSelect.value||!perk){setDebugStatus('Select a perk before applying it.');return;}
  applyPerk(perk);perkSelectSound();draw();setDebugStatus(perk[1]+' applied. Select it again to apply another copy.');
 });
@@ -775,7 +780,7 @@ function step(dt){
  if(S.t>=75*M.hour){
   S.t=0;S.hour++;
   if(S.hour>=6)return win();
-  if(S.secondWind){S.power=Math.min(100,S.power+6*S.secondWind);for(const k of 'BCFX')M.ai[k]+=S.secondWind;}
+  if(S.secondWind){S.power=Math.min(100,S.power+5*S.secondWind);for(const k of 'BCFX')M.ai[k]+=S.secondWind;}
   S.lureCharges=S.perks.filter(name=>name=='Hallway Lure').length;S.lureCd=0;
   offer();return;
  }
@@ -876,14 +881,18 @@ function draw(){
   perkHud.dataset.perks=perkKey;
   perkList.replaceChildren();
   if(S.perks.length){
-   S.perks.forEach((name,index)=>{
-    const definition=perks.find(p=>p[1]==name),type=definition?definition[0]:'m';
+   const groupedPerks=new Map();
+   S.perks.forEach(name=>groupedPerks.set(name,(groupedPerks.get(name)||0)+1));
+   let index=0;
+   groupedPerks.forEach((count,name)=>{
+    const definition=allPerks.find(p=>p[1]==name),type=definition?definition[0]:'m';
     const icon=document.createElement('span');icon.className='perk-icon';icon.setAttribute('aria-hidden','true');icon.textContent=type=='p'?'+':type=='n'?'!':'±';
-    const label=document.createElement('span');label.textContent=name;
+    const label=document.createElement('span');label.className='perk-name';label.textContent=name;
     const description=document.createElement('span');description.id='perk-description-'+index;description.className='perk-description';description.setAttribute('role','tooltip');description.textContent=definition?definition[2]:name;
-    const chip=document.createElement('span');chip.className='perk-chip '+type;chip.setAttribute('role','group');chip.setAttribute('tabindex','0');chip.setAttribute('aria-describedby',description.id);chip.append(icon,label);
+    const chip=document.createElement('span');chip.className='perk-chip '+type;chip.setAttribute('role','group');chip.setAttribute('tabindex','0');chip.setAttribute('aria-describedby',description.id);chip.setAttribute('aria-label',count>1?name+', '+count+' copies active':name);chip.append(icon,label);
+    if(count>1){const stack=document.createElement('span');stack.className='perk-stack-count';stack.setAttribute('aria-hidden','true');stack.textContent='×'+count;chip.appendChild(stack);}
     const entry=document.createElement('div');entry.className='perk-entry '+type;entry.setAttribute('role','listitem');entry.append(chip,description);
-    entry.addEventListener('pointerenter',()=>entry.classList.add('tip-open'));entry.addEventListener('pointerleave',()=>entry.classList.remove('tip-open'));perkList.appendChild(entry);
+    entry.addEventListener('pointerenter',()=>entry.classList.add('tip-open'));entry.addEventListener('pointerleave',()=>entry.classList.remove('tip-open'));perkList.appendChild(entry);index++;
    });
   }else{
    const empty=document.createElement('span');empty.className='perk-empty';empty.setAttribute('role','listitem');empty.textContent='No perks yet';perkList.appendChild(empty);
