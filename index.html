@@ -1,51 +1,270 @@
-<!doctype html><html><head><meta charset="utf-8"><title>Night Shift Roguelike</title>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Night Shift Roguelike</title>
 <style>
-body{margin:0;background:#000;color:#ddd;font:14px monospace;display:flex;flex-direction:column;align-items:center}
-#hud{width:960px;padding:8px 0;font-size:16px}
-#c{width:960px;height:540px;background:#111;border:1px solid #333}
-.row{display:flex;gap:6px;margin:6px;flex-wrap:wrap;justify-content:center}
-button{background:#222;color:#ddd;border:1px solid #555;padding:7px 12px;font:inherit;cursor:pointer}
-button.on{background:#7a1c1c}
-#ov{position:fixed;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
-.card{width:230px;min-height:110px;padding:10px;border:2px solid;background:#111;cursor:pointer;text-align:left}
-.card:hover{background:#222}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#050505;color:#eee;font:14px "Courier New",monospace;display:flex;align-items:center;justify-content:center;overflow:auto}
+#game{position:relative;flex:none;width:min(100vw,calc(100vh * 16 / 9));aspect-ratio:16/9;background:#000;overflow:hidden;border:0;box-shadow:inset 0 0 0 1px #282828,0 12px 48px #000;container-type:inline-size}
+#c{display:block;width:100%;height:100%;background:#111}
+.hud-panel{position:absolute;z-index:2;background:rgba(0,0,0,.78);border:1px solid rgba(220,220,220,.45);box-shadow:0 2px 12px #0009}
+.pixel-art{image-rendering:pixelated;object-fit:contain}
+#perk-hud{top:2.5%;left:2%;max-width:min(43%,480px);padding:clamp(5px,.75cqw,12px) clamp(6px,.95cqw,15px);pointer-events:none}
+.hud-heading{margin-bottom:clamp(3px,.55cqw,9px);color:#aaa;font-size:clamp(9px,1.04cqw,14px);letter-spacing:clamp(1px,.19cqw,3px)}
+#perk-list{display:flex;flex-wrap:wrap;gap:clamp(3px,.55cqw,8px)}
+.perk-chip{padding:clamp(3px,.4cqw,7px) clamp(4px,.65cqw,10px);display:flex;align-items:center;gap:clamp(3px,.5cqw,8px);border:1px solid #777;background:#111;color:#eee;font:clamp(9px,1.15cqw,16px) "Courier New",monospace}
+.perk-chip.p{border-color:#478b63}.perk-chip.n{border-color:#a34a4a}.perk-chip.m{border-color:#b29c48}
+.perk-icon{width:1.8em;height:1.8em;flex:none;display:inline-grid;place-items:center;border:1px solid currentColor;color:#ddd;font:bold .9em "Courier New",monospace}
+.perk-chip.p .perk-icon,.perk-icon.p{color:#76c990}.perk-chip.n .perk-icon,.perk-icon.n{color:#e27878}.perk-chip.m .perk-icon,.perk-icon.m{color:#e2c76e}
+.perk-empty{font-size:clamp(9px,1.15cqw,16px);color:#aaa}
+#status-hud{top:2.5%;right:2%;min-width:clamp(138px,15cqw,230px);padding:clamp(5px,.75cqw,12px) clamp(7px,1cqw,16px);display:grid;gap:clamp(3px,.55cqw,8px);pointer-events:none}
+.status-row{display:flex;align-items:center;justify-content:flex-end;gap:clamp(5px,.8cqw,12px);min-height:clamp(20px,2.3cqw,36px);text-shadow:0 1px 3px #000}
+#night-label{width:clamp(42px,6.56cqw,90px);height:auto}
+#clock-icon{width:clamp(18px,2.3cqw,32px);height:auto}
+.status-value{font:bold clamp(16px,1.8cqw,28px) "Courier New",monospace;white-space:nowrap}
+#power-hud{position:absolute;z-index:2;left:2%;bottom:2.5%;display:grid;gap:clamp(2px,.3cqw,5px);padding:clamp(4px,.6cqw,10px) clamp(5px,.8cqw,13px);background:rgba(0,0,0,.78);border:1px solid rgba(220,220,220,.45);box-shadow:0 2px 12px #0009;pointer-events:none}
+.power-row{display:flex;align-items:center;gap:clamp(4px,.7cqw,10px);min-height:clamp(16px,1.7cqw,27px)}
+#power-hud .status-value{font-size:clamp(16px,1.8cqw,28px)}
+#power-label{width:clamp(95px,14.27cqw,190px);height:auto}
+#power-percent{width:clamp(9px,1.15cqw,16px);height:auto}
+#usage-label{width:clamp(54px,7.5cqw,105px);height:auto}
+#usage-bars{width:clamp(77px,10.73cqw,150px);height:auto}
+#office-controls{position:absolute;inset:0;z-index:3;pointer-events:none}
+.control-panel{position:absolute;top:50%;transform:translateY(-50%);width:clamp(106px,12.1cqw,168px);display:grid;gap:clamp(4px,.75cqw,10px);pointer-events:auto}
+.control-panel.left{left:1.5%}.control-panel.right{right:1.5%}
+.control-heading{margin:0 0 .1cqw;color:#ddd;font-size:clamp(9px,1.04cqw,15px);letter-spacing:clamp(1px,.16cqw,3px);text-shadow:0 1px 4px #000;text-align:center}
+button{font:inherit;color:#eee;cursor:pointer}
+.game-control{width:100%;min-height:clamp(34px,4.2cqw,52px);padding:clamp(4px,.6cqw,8px) clamp(5px,.8cqw,11px);display:flex;align-items:center;justify-content:space-between;gap:clamp(3px,.5cqw,8px);text-align:left;background:rgba(8,10,12,.84);border:1px solid #777;box-shadow:0 2px 8px #0009}
+.game-control:hover,.room-button:hover{background:#252a2d}
+.game-control.on[data-a^="d"]{background:rgba(112,25,25,.92);border-color:#d25d5d}
+.game-control.on[data-a^="l"]{background:rgba(116,101,25,.92);border-color:#dfc858}
+.game-control .control-name{font-size:clamp(10px,1.25cqw,18px);letter-spacing:.05cqw}
+kbd{min-width:clamp(20px,2.2cqw,30px);padding:clamp(2px,.3cqw,5px) clamp(3px,.4cqw,6px);text-align:center;border:1px solid #8a8a8a;background:#202020;color:#fff;font:bold clamp(9px,1.15cqw,16px) "Courier New",monospace}
+#camera-toggle{position:absolute;z-index:4;left:50%;bottom:2.5%;transform:translateX(-50%);min-width:clamp(150px,18.3cqw,235px);min-height:clamp(36px,4.4cqw,54px);padding:clamp(5px,.7cqw,10px) clamp(8px,1.25cqw,18px);display:flex;align-items:center;justify-content:center;gap:clamp(7px,1.25cqw,16px);background:rgba(8,10,12,.92);border:1px solid #b9b9b9;box-shadow:0 2px 12px #000b;font-size:clamp(10px,1.15cqw,17px);font-weight:bold;letter-spacing:.1cqw}
+#camera-toggle:hover{background:#252a2d}
+#camera-toggle.on{border-color:#9bbfbe;color:#c7e4e1}
+#rooms{position:absolute;z-index:4;right:2%;bottom:2.5%;width:min(34.4cqw,46%,480px);padding:clamp(6px,.95cqw,14px);display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(3px,.5cqw,7px);background:rgba(3,5,6,.9);border:1px solid #bbb;box-shadow:0 3px 16px #000c}
+.map-title{grid-column:1/-1;padding:.1cqw .2cqw .55cqw;color:#ddd;font-weight:bold;font-size:clamp(9px,1.15cqw,16px);letter-spacing:clamp(1px,.16cqw,3px);border-bottom:1px solid #666}
+.room-button{min-height:clamp(28px,3.65cqw,46px);padding:clamp(3px,.4cqw,6px) clamp(4px,.6cqw,9px);display:flex;align-items:center;justify-content:space-between;gap:clamp(3px,.5cqw,7px);background:#111;border:1px solid #666;text-align:left}
+.room-button>span{font-size:clamp(9px,1.15cqw,16px);font-weight:bold;white-space:nowrap}
+.room-button small{color:#aaa;font-size:clamp(8px,.94cqw,13px);text-align:right}
+.room-button.selected{background:#33413c;border-color:#a4d0bd;color:#fff}
+#ov{position:fixed;inset:0;z-index:10;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px}
+#ov .result-button{appearance:none;padding:10px 18px;background:linear-gradient(145deg,#292e27,#111510);border:1px solid #98a28f;color:#f0f3e8;font:inherit;font-weight:bold;letter-spacing:.06em;box-shadow:0 3px 12px #000b}
+#ov .result-button:hover{background:linear-gradient(145deg,#3b4338,#1b211a);border-color:#d0d8c8}
+.row{display:flex;gap:1cqw;flex-wrap:wrap;justify-content:center}
+.card{width:min(24cqw,360px);min-height:clamp(120px,14cqw,210px);padding:1.2cqw;display:flex;flex-direction:column;align-items:flex-start;gap:.8cqw;border:2px solid;background:linear-gradient(145deg,#191919,#090909);cursor:pointer;text-align:left;font:inherit;color:#eee;transition:transform .14s ease,background .14s ease,border-color .14s ease}
+.card:hover{background:linear-gradient(145deg,#242424,#101010);transform:translateY(-3px)}
+.perk-card-top{width:100%;display:flex;align-items:center;gap:.7cqw;color:#aaa;font-size:clamp(9px,1cqw,19px);letter-spacing:.12cqw}
+.perk-card-top .perk-icon{width:2em;height:2em;font-size:1.1em}
+.perk-type{font-size:.85em}
+.card b{font-size:clamp(13px,1.55cqw,30px)}
+.card-description{color:#bbb;font-size:clamp(11px,1.15cqw,22px);line-height:1.35}
 .p{border-color:#3c3}.n{border-color:#c33}.m{border-color:#cc3}
-#pk{width:960px;color:#999;font-size:12px}
+@media(max-width:700px){
+ #perk-hud{max-width:47%;padding:5px}
+ .perk-chip{font-size:9px;padding:3px 4px}
+ .control-panel{width:96px;gap:5px}
+ .game-control{min-height:34px;padding:4px 5px}
+ .game-control .control-name{font-size:10px}
+ #status-hud{min-width:120px;padding:5px 7px}
+ .status-value{font-size:16px}
+ #power-hud{padding:4px 5px}
+ #rooms{width:48%;max-height:48%;overflow:auto;padding:6px;gap:3px}
+ .room-button{min-height:29px;padding:3px}
+ .room-button small{font-size:8px}
+ #camera-toggle{min-width:144px;min-height:36px;font-size:11px}
+ #ov{overflow:auto}
+ .row{width:100%}
+ .card{width:min(78vw,360px);min-height:125px;padding:12px;gap:8px}
+}
+:root{--monitor-ink:#111410;--monitor-line:#7e8677;--monitor-paper:#c7cbbb;--monitor-red:#b9473d;--monitor-green:#a8ba9a}
+body{background:radial-gradient(ellipse at 50% 20%,#252823 0,#111310 58%,#070807 100%);color:var(--monitor-paper)}
+#game{background:#0d100d;border:1px solid #4b5148;box-shadow:inset 0 0 0 3px #090b09,0 16px 48px #000}
+.hud-panel,#power-hud{background:rgba(7,9,7,.88);border-color:#747b6e;box-shadow:inset 0 0 0 1px #222820,0 3px 12px #000b}
+.hud-heading,.control-heading,.map-title{color:#c3cabc;text-shadow:0 1px 5px #000;letter-spacing:.13em}
+.game-control{background:linear-gradient(145deg,rgba(36,40,34,.96),rgba(12,14,12,.96));border-color:#747b6e}
+.game-control:hover,.room-button:hover{background:#30362d;border-color:#bac2b3}
+.game-control.on[data-a^="d"]{background:linear-gradient(#6f2722,#3e1916);border-color:#ca594e}
+.game-control.on[data-a^="l"]{background:linear-gradient(#5e572d,#302d19);border-color:#c5b45e}
+kbd{border-color:#7a8175;background:#171a16;color:#e1e4d9}
+#camera-toggle{background:linear-gradient(145deg,rgba(37,41,35,.98),rgba(10,12,10,.98));border-color:#8f9688;box-shadow:0 3px 14px #000c;letter-spacing:.12em}
+#camera-toggle.on{background:linear-gradient(#27342c,#151c17);border-color:#b4c3a9;color:#e2eadb}
+#rooms{right:2%;bottom:11%;width:32cqw;max-width:88%;max-height:75%;padding:0;overflow:hidden;background:rgba(7,9,7,.93);border:1px solid #858d7e;box-shadow:inset 0 0 0 2px #10130f,0 4px 18px #000c;backdrop-filter:blur(2px)}
+.map-title{min-height:clamp(20px,2.4cqw,30px);padding:4px 7px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px;background:linear-gradient(180deg,#20241f,#131612);border-bottom:1px solid #5b6256;font-size:clamp(7px,.82cqw,11px);line-height:1.2}
+#map-current{min-width:0;color:#d9ded0;text-align:right;overflow-wrap:anywhere}
+.floorplan{position:relative;width:100%;aspect-ratio:900/440;overflow:hidden;background:radial-gradient(ellipse at center,#252a23 0,#171a16 66%,#10120f 100%)}
+.floorplan:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.12;background-image:linear-gradient(#c0c8b7 1px,transparent 1px),linear-gradient(90deg,#c0c8b7 1px,transparent 1px);background-size:12px 12px}
+.floorplan svg{position:absolute;inset:0;z-index:0;width:100%;height:100%;overflow:visible}
+.plan-route{fill:none;stroke:#9ba494;stroke-width:6;stroke-linecap:square;stroke-linejoin:miter;opacity:.48;vector-effect:non-scaling-stroke}
+.plan-room{fill:none;stroke:#7d8678;stroke-width:2;opacity:.38;vector-effect:non-scaling-stroke}
+.plan-door{fill:#151813;stroke:#747d70;stroke-width:2;opacity:.8;vector-effect:non-scaling-stroke}
+.room-button{position:absolute;z-index:1;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:19%;min-height:clamp(20px,3cqw,32px);aspect-ratio:2/1;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:linear-gradient(145deg,rgba(42,47,39,.97),rgba(14,17,14,.97));border:1px solid #858d7d;color:#d4d9cc;text-align:center;line-height:1.05;box-shadow:0 2px 6px #000a}
+.room-button>span{font-size:clamp(7px,1cqw,14px);font-weight:bold;letter-spacing:.04em}
+.room-button small{color:#b4bcaa;font-size:clamp(7px,.82cqw,11px);white-space:nowrap;line-height:1.05}
+.room-label-full{display:none}
+.room-button.selected{background:linear-gradient(145deg,#772a24,#411a17);border:2px solid #dc6558;color:#fff;box-shadow:0 0 12px #d33a2c66}
+.room-button.selected small{color:#ffd2c9}
+.office-marker{position:absolute;z-index:1;left:52%;top:91%;transform:translate(-50%,-50%);color:#bfccad;font-size:clamp(6px,.72cqw,9px);letter-spacing:.12em;white-space:nowrap;text-shadow:0 1px 4px #000}
+.office-marker:before{content:"";display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:#a7c785;box-shadow:0 0 7px #94c568}
+@media(max-width:700px){
+ #rooms{max-height:75%}
+ .room-button{width:18%;aspect-ratio:2/1}
+}
+@container (max-width:420px){
+ #rooms{width:38cqw}
+ #floorplan{aspect-ratio:900/500}
+ .room-button{width:23%;min-height:24px;aspect-ratio:auto}
+ .room-button>span{font-size:6px}
+ .room-button small{max-width:100%;font-size:5px;white-space:normal;overflow-wrap:anywhere}
+ #floorplan [data-room="1C"],#floorplan [data-room="5"],#floorplan [data-room="3"]{left:11%}
+ #floorplan [data-room="2A"],#floorplan [data-room="2B"]{left:34%}
+ #floorplan [data-room="1A"],#floorplan [data-room="1B"]{left:57%}
+ #floorplan [data-room="7"],#floorplan [data-room="4A"],#floorplan [data-room="4B"]{left:80%}
+ #floorplan [data-room="1A"],#floorplan [data-room="1C"],#floorplan [data-room="7"]{top:16%}
+ #floorplan [data-room="1B"],#floorplan [data-room="5"],#floorplan [data-room="4A"]{top:49%}
+ #floorplan [data-room="3"],#floorplan [data-room="2B"],#floorplan [data-room="4B"]{top:82%}
+ #floorplan [data-room="2A"]{top:32%}
+ .office-marker{display:none}
+}
+@container (min-width:421px) and (max-width:900px){#rooms{width:32cqw}}
+@container (min-width:901px){#rooms{width:36cqw}}
+@container (min-width:1200px){#rooms{width:30cqw}.room-label-full{display:inline}.room-label-short{display:none}}
 </style></head><body>
-<div id="hud"></div>
-<canvas id="c" width="960" height="540"></canvas>
-<div class="row">
- <button data-a="dL">Left Door [Q]</button><button data-a="lL">Left Light [A]</button>
- <button data-a="cam">Cameras [Space]</button>
- <button data-a="lR">Right Light [D]</button><button data-a="dR">Right Door [E]</button>
-</div>
-<div class="row" id="rooms"></div>
-<div id="pk"></div>
+<main id="game" aria-label="Night Shift game">
+ <canvas id="c" width="960" height="540"></canvas>
+ <section id="perk-hud" class="hud-panel" aria-label="Current perks">
+  <div class="hud-heading">ACTIVE PERKS</div><div id="perk-list"></div>
+ </section>
+ <section id="status-hud" class="hud-panel" aria-label="Night and time">
+  <div class="status-row"><img id="night-label" class="pixel-art" src="assets/Textures/Resources/Night.png" alt="Night"><span id="night-value" class="status-value">1</span></div>
+  <div class="status-row"><img id="clock-icon" class="pixel-art" src="assets/Textures/Resources/Clock.png" alt=""><span id="time-value" class="status-value">12 AM</span></div>
+ </section>
+ <section id="power-hud" aria-label="Power and usage">
+  <div class="power-row"><img id="power-label" class="pixel-art" src="assets/Textures/Resources/GUI/207.png" alt="Power left:"><span id="power-value" class="status-value">100</span><img id="power-percent" class="pixel-art" src="assets/Textures/Resources/GUI/208.png" alt="percent"></div>
+  <div class="power-row"><img id="usage-label" class="pixel-art" src="assets/Textures/Resources/GUI/209.png" alt="Usage:"><img id="usage-bars" class="pixel-art" src="assets/Textures/Resources/GUI/212.png" data-level="1" alt="Usage level 1"></div>
+ </section>
+ <div id="office-controls" aria-label="Office controls">
+  <div class="control-panel left">
+   <h2 class="control-heading">WEST HALL</h2>
+   <button class="game-control" data-a="dL" aria-label="Toggle left door"><span class="control-name">DOOR</span><kbd>Q</kbd></button>
+   <button class="game-control" data-a="lL" aria-label="Toggle left light"><span class="control-name">LIGHT</span><kbd>A</kbd></button>
+  </div>
+  <div class="control-panel right">
+   <h2 class="control-heading">EAST HALL</h2>
+   <button class="game-control" data-a="dR" aria-label="Toggle right door"><span class="control-name">DOOR</span><kbd>E</kbd></button>
+   <button class="game-control" data-a="lR" aria-label="Toggle right light"><span class="control-name">LIGHT</span><kbd>D</kbd></button>
+  </div>
+ </div>
+ <button id="camera-toggle" data-a="cam" aria-label="Toggle security cameras"><span id="camera-label">RAISE MONITOR</span><kbd>SPACE</kbd></button>
+ <section id="rooms" aria-label="Security camera map">
+  <div class="map-title"><span>FAZBEAR'S CAMS</span><span id="map-current">CAM 1A - SHOW STAGE</span></div>
+  <div class="floorplan" id="floorplan">
+   <svg viewBox="0 0 900 440" preserveAspectRatio="none" aria-hidden="true">
+    <path class="plan-route" d="M468 124V171M410 207H340M297 200V267M188 172H255M188 299H255M526 207H650M693 142V174M693 230V288M297 323V350H410M693 346V350H526M468 236V375"/>
+    <path class="plan-room" d="M410 52H526V124H410V52M410 171H526V243H410V171M100 78H188V134H100V78M100 183H188V239H100V183M100 271H188V327H100V271M255 144H340V200H255V144M255 267H340V323H255V267M650 86H736V142H650V86M650 174H736V230H650V174M650 288H736V346H650V288M410 375H526V425H410V375"/>
+    <path class="plan-door" d="M455 122h26v5h-26zM455 169h26v5h-26zM284 198h26v5h-26zM680 172h26v5h-26zM284 321h26v5h-26zM680 344h26v5h-26z"/>
+   </svg>
+   <span class="office-marker">YOU ARE HERE</span>
+  </div>
+ </section>
+</main>
 <div id="ov"></div>
 <script>
 // ---- Config: put the "Textures" and "Sounds" folders inside an "assets" folder next to this file ----
 const ROOT='assets/',$=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),ov=$('ov');
 const NM={B:'Bonnie',C:'Chica',F:'Freddy',X:'Foxy'};
 const ROOMS={'1A':'Show Stage','1B':'Dining Area','1C':'Pirate Cove','5':'Backstage','2A':'West Hall/A','2B':'West Hall/B','3':'Supply Closet','4A':'East Hall/A','4B':'East Hall/B','7':'Restrooms'};
+const CAMERA_POS={'1A':[52,20],'1B':[52,47],'1C':[12,21],'5':[12,48],'2A':[32,28],'2B':[35,70],'3':[12,76],'4A':[77,46],'4B':[77,72],'7':[77,26]};
+const CAMERA_LABELS={'1A':'SHOW STAGE','1B':'DINING AREA','1C':'PIRATE COVE','5':'BACKSTAGE','2A':'WEST HALL','2B':'WEST CORNER','3':'SUPPLY CLOSET','4A':'EAST HALL','4B':'EAST CORNER','7':'RESTROOMS'};
+const CAMERA_SHORT_LABELS={'1A':'STAGE','1B':'DINING','1C':'PIRATE','5':'BACKSTG','2A':'W HALL','2B':'W CORNER','3':'SUPPLY','4A':'E HALL','4B':'E CORNER','7':'RESTROOM'};
 const ADJ={
  B:{'1A':['1B'],'1B':['5','2A','3'],'5':['2A','1B'],'2A':['2B','3'],'3':['DL','2A'],'2B':['DL','2A']},
  C:{'1A':['1B'],'1B':['7','4A'],'7':['4A','1B'],'4A':['4B','7'],'4B':['DR','4A']},
  F:{'1A':['1B'],'1B':['7','4A'],'7':['4A'],'4A':['4B'],'4B':['DR']}};
 const IV={B:5,C:5,F:3,X:5},BASE={B:2,C:2,F:1,X:1}; // move interval (s) and base AI level
 let S={},M={},frm=0;
+let officeLookX=.5,officeLookTarget=.5;
+const scareRoot='Textures/Security Room + Animations/Scares/';
+const scareSequences={
+ B:Array.from({length:11},(_,i)=>scareRoot+'Bonnie/Bonnie('+(i+1)+').png'),
+ C:Array.from({length:16},(_,i)=>scareRoot+'Chica/Chica('+(i+1)+').png'),
+ F:[
+  scareRoot+'Freddy/00.png',
+  ...Array.from({length:15},(_,i)=>scareRoot+'Freddy/'+String(i+2).padStart(2,'0')+'.png'),
+  ...Array.from({length:14},(_,i)=>scareRoot+'Freddy/'+(i+18)+'.png')
+ ],
+ X:[
+  scareRoot+'Foxy/Foxy(01).png',scareRoot+'Foxy/Foxy(02).png',scareRoot+'Foxy/Foxy(3).png',
+  ...Array.from({length:13},(_,i)=>scareRoot+'Foxy/Foxy('+String(i+4).padStart(2,'0')+').png'),
+  scareRoot+'Foxy/Foxy(17.png',
+  ...Array.from({length:4},(_,i)=>scareRoot+'Foxy/Foxy('+(i+18)+').png')
+ ]
+};
 
 // ---- Asset helpers (everything falls back to plain placeholders if a file is missing) ----
 const imgs={};
-function img(p){if(!(p in imgs)){imgs[p]=null;const i=new Image();i.onload=()=>imgs[p]=i;i.src=ROOT+encodeURI(p);}return imgs[p];}
-function snd(p){try{const a=new Audio(ROOT+encodeURI('Sounds/'+p));a.volume=.5;a.play().catch(()=>{});}catch(e){}}
+const failedImgs=new Set();
+function img(p){
+ if(!(p in imgs)){
+  const i=new Image();
+  i.onerror=()=>{failedImgs.add(p);console.error('Image asset failed to load:',p)};
+  i.src=ROOT+encodeURI(p);imgs[p]=i;
+ }
+ const i=imgs[p];
+ return i.complete&&i.naturalWidth?i:null;
+}
+const sounds={};
+function snd(p,volume=.5){
+ if(!sounds[p]){
+  const a=new Audio(ROOT+encodeURI('Sounds/'+p));
+  a.volume=volume;sounds[p]=a;
+ }
+ const a=sounds[p];a.pause();a.currentTime=0;a.volume=volume;
+ a.play().catch(error=>console.warn('Audio asset could not be played:',p,error));
+}
+let ambience=null;
+function startAmbience(){
+ if(ambience)return;
+ ambience=new Audio(ROOT+encodeURI('Sounds/Music/Ambience(2).wav'));
+ ambience.volume=.3;ambience.loop=true;
+ ambience.play().catch(error=>{console.warn('Ambience could not be played:',error);ambience=null});
+}
+function stopAmbience(){if(ambience){ambience.pause();ambience=null}}
+let switchContext=null;
+function lightSwitchSound(){
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass)return;
+ if(!switchContext)switchContext=new AudioContextClass();
+ if(switchContext.state==='suspended')switchContext.resume().catch(error=>console.warn('Light switch sound could not start:',error));
+ const length=Math.floor(switchContext.sampleRate*.035),buffer=switchContext.createBuffer(1,length,switchContext.sampleRate);
+ const samples=buffer.getChannelData(0);
+ for(let i=0;i<length;i++)samples[i]=(Math.random()*2-1)*(1-i/length);
+ const source=switchContext.createBufferSource(),gain=switchContext.createGain(),now=switchContext.currentTime;
+ source.buffer=buffer;gain.gain.setValueAtTime(.08,now);gain.gain.exponentialRampToValueAtTime(.001,now+.035);
+ source.connect(gain);gain.connect(switchContext.destination);source.start(now);
+}
+function perkSelectSound(){
+ const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioContextClass)return;
+ if(!switchContext)switchContext=new AudioContextClass();
+ if(switchContext.state=='suspended')switchContext.resume().catch(error=>console.warn('Perk selection sound could not start:',error));
+ const now=switchContext.currentTime,source=switchContext.createOscillator(),gain=switchContext.createGain();
+ source.type='sine';source.frequency.setValueAtTime(660,now);source.frequency.exponentialRampToValueAtTime(990,now+.09);
+ gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.035,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+.16);
+ source.connect(gain);gain.connect(switchContext.destination);source.start(now);source.stop(now+.17);
+}
 const occ=r=>'BCF'.split('').filter(k=>S.pos[k]==r);
 function camFile(r){
  const o=occ(r),base='Textures/Rooms/'+ROOMS[r]+'/',has=k=>o.includes(k);
  if(r=='1A'){const b=has('B'),c=has('C'),f=has('F');
-  return base+(b&&c&&f?'All':b&&f?'Bonnie+Freddy':c&&f?'Chica+Freddy':f?'Freddy':'Empty')+'.png';}
+  return base+(b&&c&&f?'All':b&&f?'Bonnie+Freddy':c&&f?'Chica+Freddy':f?'Freddy':b&&c?'AllLook':b?'AllLook':c?'AllLook':'Empty')+'.png';}
  if(r=='1C')return base+'Foxy('+(S.foxy+1)+').png';
+ if(r=='1B')return base+(has('B')?'Bonnie':has('C')?'Chica':has('F')?'Freddy':'Normal')+'.png';
+ if(r=='5')return base+(has('B')?'Bonnie':has('C')||has('F')?'Animatronics':'Normal')+'.png';
+ if(r=='2A')return base+(has('B')?'Bonnie':has('F')?'Dark':'Regular')+'.png';
  if(r=='2B')return base+(has('B')?'Bonnie(1)':'Regular')+'.png';
- if(r=='4B')return base+(has('C')?'Chica(1)':'Normal')+'.png'; // East Hall/B names may need adjusting
+ if(r=='3')return base+(has('B')?'Bonnie':'Normal')+'.png';
+ if(r=='4A')return base+(has('C')?'Chica':has('F')?'Freddy':'Normal')+'.png';
+ if(r=='4B')return base+(has('C')?'Chica(1)':has('F')?'Freddy':'Normal')+'.png';
+ if(r=='7')return base+(has('C')?'Chica':has('F')?'Freddy':'Normal')+'.png';
  const who=has('B')?'Bonnie':has('C')?'Chica':has('F')?'Freddy':null;
  return base+(who||(r=='2A'?'Regular':'Normal'))+'.png';
 }
@@ -76,7 +295,7 @@ const perks=[
 const show=h=>{ov.innerHTML=h;ov.style.display='flex'},hide=()=>ov.style.display='none';
 function start(n,keep){
  const pk=keep?S.perks:[];
- S={night:n,hour:0,t:0,power:100,door:{L:0,R:0},light:{L:0,R:0},cam:0,room:'1A',pos:{B:'1A',C:'1A',F:'1A'},foxy:0,bangs:0,run:0,out:0,acc:{B:0,C:0,F:0,X:0},pause:0,over:0,perks:pk,use:1};
+ S={night:n,hour:0,t:0,power:100,door:{L:0,R:0},doorProgress:{L:0,R:0},light:{L:0,R:0},cam:0,room:'1A',pos:{B:'1A',C:'1A',F:'1A'},foxy:0,bangs:0,run:0,out:0,acc:{B:0,C:0,F:0,X:0},pause:0,over:0,scare:null,perks:pk,use:1};
  if(!keep)M={drain:1,door:1,light:1,cam:1,hour:1,ai:{B:0,C:0,F:0,X:0}};
  hide();offer();
 }
@@ -85,27 +304,48 @@ function offer(){
  const rough=S.hour>=2&&Math.random()<.25;
  const pool=perks.filter(p=>rough?p[0]=='n':p[0]!='n').sort(()=>Math.random()-.5).slice(0,3);
  show(`<h2>${rough?'ROUGH HOUR: everything on offer is bad':(S.hour||12)+' AM: pick one'}</h2><div class="row">`+
-  pool.map((p,i)=>`<div class="card ${p[0]}" data-i="${i}"><b>${p[1]}</b><br>${p[2]}</div>`).join('')+'</div>');
- ov.querySelectorAll('.card').forEach(c=>c.onclick=()=>{const p=pool[c.dataset.i];p[3]();S.perks.push(p[1]);hide();S.pause=0;});
+  pool.map((p,i)=>{
+   const category=p[0]=='p'?'BENEFICIAL':p[0]=='n'?'RISK':'TRADE-OFF';
+   const icon=p[0]=='p'?'+':p[0]=='n'?'!':'±';
+   return `<button type="button" class="card ${p[0]}" data-i="${i}" aria-label="Choose ${p[1]}">
+    <span class="perk-card-top"><span class="perk-icon ${p[0]}" aria-hidden="true">${icon}</span><span class="perk-type">${category}</span></span>
+    <b>${p[1]}</b><span class="card-description">${p[2]}</span>
+   </button>`;
+  }).join('')+'</div>');
+ ov.querySelectorAll('.card').forEach(c=>c.onclick=()=>{
+  const p=pool[c.dataset.i];perkSelectSound();p[3]();S.perks.push(p[1]);hide();S.pause=0;startAmbience();
+ });
 }
 function win(){
  S.over=1;snd('Random Sounds/6AM.wav');
- show(`<h2>6 AM: Night ${S.night+1} survived</h2><p>Perks so far: ${S.perks.join(', ')||'none'}</p><button id="go">Next Night (harder, perks kept)</button>`);
+ stopAmbience();
+ show(`<h2>6 AM: Night ${S.night+1} survived</h2><p>Perks so far: ${S.perks.join(', ')||'none'}</p><button class="result-button" id="go">Next Night (harder, perks kept)</button>`);
  $('go').onclick=()=>start(S.night+1,true);
 }
 function lose(w){
- S.over=1;snd('Animatronics/FreddyScare.wav');
- show(`<h2>${w}</h2><p>You reached ${S.hour||12} AM on Night ${S.night+1}.</p><button id="go">New Run</button>`);
- $('go').onclick=()=>start(0);
+ S.over=1;
+ S.scare=w.startsWith('Bonnie')?'B':w.startsWith('Chica')?'C':w.startsWith('Foxy')?'X':'F';
+ const scare=S.scare,frames=scareSequences[scare];
+ S.scareFrame=0;S.scareFrameAt=performance.now();
+ S.scareFrameDuration=1200/Math.max(1,frames.length-1);
+ img(frames[0]);if(frames[1])img(frames[1]);
+ snd('Animatronics/FreddyScare.wav',.8);
+ stopAmbience();
+ setTimeout(()=>{
+  frames.forEach(path=>{delete imgs[path];failedImgs.delete(path)});
+  S.scare=null;
+  show(`<h2>${w}</h2><p>You reached ${S.hour||12} AM on Night ${S.night+1}.</p><button class="result-button" id="go">New Run</button>`);
+  $('go').onclick=()=>start(0);
+ },1600);
 }
 const lvl=k=>Math.max(0,Math.min(20,BASE[k]+S.night*2+S.hour*.8+M.ai[k]));
 
 function tick(k){
  const roll=Math.random()*20<lvl(k);
- if(k=='X'){if(S.run)return;if(roll&&!S.cam){if(S.foxy<3)S.foxy++;else S.run=6;}return;}
+ if(k=='X'){if(S.run)return;if(roll&&!S.cam){if(S.foxy<3){S.foxy++;if(S.foxy==3)snd('Animatronics/FoxySong.wav')}else{S.run=6;snd('Animatronics/FoxyRun.wav')}}return;}
  const side=k=='B'?'L':'R',p=S.pos[k];
  if(p=='D'+side){
-  if(S.door[side]){S.pos[k]=k=='B'?'1B':'4A';}
+  if(S.door[side]){S.pos[k]=k=='B'?'1B':'4A';snd('Animatronics/Steps.wav');}
   else if(!S.cam)lose(NM[k]+' got you');
   return;
  }
@@ -115,10 +355,15 @@ function tick(k){
 }
 function step(dt){
  S.t+=dt;
+ for(const side of 'LR'){
+  const target=S.door[side]?1:0;
+  S.doorProgress[side]+=(target-S.doorProgress[side])*Math.min(1,dt*6);
+  if(Math.abs(target-S.doorProgress[side])<.01)S.doorProgress[side]=target;
+ }
  if(S.t>=75*M.hour){S.t=0;S.hour++;if(S.hour>=6)return win();offer();return;}
  S.use=1+(S.door.L+S.door.R)*M.door+(S.light.L+S.light.R)*M.light+S.cam*M.cam;
  if(S.power>0){S.power=Math.max(0,S.power-.09*M.drain*S.use*dt);
-  if(S.power==0){S.door={L:0,R:0};S.light={L:0,R:0};S.cam=0;}}
+  if(S.power==0){S.door={L:0,R:0};S.light={L:0,R:0};S.cam=0;stopAmbience();snd('Random Sounds/PowerOut.wav');}}
  else{S.out+=dt;if(S.out>10)return lose('Power out');}
  if(S.run>0){S.run-=dt;if(S.run<=0){S.run=0;
   if(S.door.L){S.power=Math.max(0,S.power-(1+5*S.bangs));S.bangs++;S.foxy=1;snd('Animatronics/Knocking.wav');}
@@ -131,51 +376,156 @@ function drawCam(){
  const f=camFile(S.room),im=img(f);
  if(im)g.drawImage(im,0,54,960,432);
  else{g.fillStyle='#222';g.fillRect(0,54,960,432);g.fillStyle='#888';g.font='18px monospace';
-  g.fillText('['+ROOMS[S.room]+'] image not found:',30,100);g.fillText(f,30,126);
-  const o=occ(S.room).map(k=>NM[k]);if(S.room=='1C')o.push('Foxy stage '+S.foxy);
-  g.fillStyle='#c55';g.fillText('Here: '+(o.join(', ')||'nobody'),30,166);}
+  const failed=failedImgs.has(f);
+  g.fillText('['+ROOMS[S.room]+'] '+(failed?'image not found:':'loading camera image...'),30,100);
+  if(failed)g.fillText(f,30,126);
+  else{const o=occ(S.room).map(k=>NM[k]);if(S.room=='1C')o.push('Foxy stage '+S.foxy);g.fillText('Here: '+(o.join(', ')||'nobody'),30,146);}}
  const st=img('Textures/Static/Static('+(1+(frm>>1)%8)+').png');
  if(st){g.globalAlpha=.25;g.drawImage(st,0,0,960,540);g.globalAlpha=1;}
  g.fillStyle='#fff';g.font='22px monospace';g.fillText('CAM '+S.room,20,40);
 }
 function drawOffice(){
- g.fillStyle='#111';g.fillRect(0,54,960,432);
- g.fillStyle='#555';g.font='16px monospace';g.fillText('(office art not mapped yet)',360,280);
+ if(S.scare){
+  const frames=scareSequences[S.scare],index=S.scareFrame||0;
+  const current=img(frames[index]),next=img(frames[Math.min(index+1,frames.length-1)]);
+  if(index<frames.length-1&&current&&next&&performance.now()-S.scareFrameAt>=S.scareFrameDuration){
+   S.scareFrame++;S.scareFrameAt=performance.now();
+  }
+  const scare=img(frames[S.scareFrame]);
+  if(scare)g.drawImage(scare,0,54,960,432);
+  if(S.scareFrame>1)delete imgs[frames[S.scareFrame-2]];
+  return;
+ }
+ const zoom=1.18,pan=(.5-officeLookX)*960*(zoom-1);
+ g.save();
+ g.beginPath();g.rect(0,54,960,432);g.clip();
+ g.translate(480+pan,270);g.scale(zoom,zoom);g.translate(-480,-270);
+ const officePath='Textures/Security Room + Animations/';
+ const leftThreat=S.pos.B=='DL',rightThreat=S.pos.C=='DR';
+ let scene='39.png';
+ if(S.light.L)scene=leftThreat?'225.png':'58.png';
+ else if(S.light.R)scene=rightThreat?'227.png':'127.png';
+
+ const background=img(officePath+scene);
+ if(background)g.drawImage(background,0,54,960,432);
+ else{g.fillStyle='#111';g.fillRect(0,54,960,432)}
+
+ if(S.light.L&&S.light.R){
+  const rightScene=img(officePath+(rightThreat?'227.png':'127.png'));
+  if(rightScene)g.drawImage(rightScene,581,0,581,523,480,54,480,432);
+ }
+
  for(const s of 'LR'){
-  const x=s=='L'?40:760;
-  g.fillStyle=S.door[s]?'#556':'#000';g.fillRect(x,100,160,340);
-  g.strokeStyle='#444';g.strokeRect(x,100,160,340);
-  if(S.light[s]){g.fillStyle='rgba(238,238,136,.25)';g.fillRect(x,100,160,340);
-   const who='BCF'.split('').filter(k=>S.pos[k]=='D'+s).map(k=>NM[k]);
-   g.fillStyle='#f55';g.font='24px monospace';g.fillText(who.join(' '),x+10,280);}
+  const left=s=='L',progress=S.doorProgress[s];
+  if(progress>.01){
+   const frame=Math.max(1,Math.min(13,1+Math.round(progress*12)));
+   const file=left?(frame==1?'left(1a).png':frame==2?'Left(1b).png':frame==3?'left(3.png':'left('+frame+').png'):'Right('+frame+').png';
+   const door=img(officePath+'Doors/'+file);
+   if(door){
+    const scale=960/1162,x=(left?50:870)*scale;
+    const width=(left?door.naturalWidth:250)*scale;
+    g.drawImage(door,x,54,width,432);
+   }
+  }
  }
  if(S.run>0&&frm%20<12){g.fillStyle='#f55';g.font='28px monospace';g.fillText('FOXY IS RUNNING!',340,90);}
+ g.restore();
 }
 function draw(){
  g.fillStyle='#050505';g.fillRect(0,0,960,540);
- S.cam?drawCam():drawOffice();
+ S.scare?drawOffice():S.cam?drawCam():drawOffice();
  if(S.power<=0){g.fillStyle='rgba(0,0,0,.7)';g.fillRect(0,0,960,540);}
- $('hud').textContent=`${S.hour||12} AM | Night ${S.night+1} | Power ${Math.ceil(S.power)}% | Usage ${Math.round(S.use||1)}`;
- $('pk').textContent='Perks: '+(S.perks.join(', ')||'none');
- document.querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a;
-  b.classList.toggle('on',!!(a=='cam'?S.cam:a[0]=='d'?S.door[a[1]]:S.light[a[1]]));});
- $('rooms').style.visibility=S.cam?'visible':'hidden';
+ const night=$('night-value'),time=$('time-value'),power=$('power-value');
+ const nightText=String(S.night+1),timeText=(S.hour||12)+' AM',powerText=String(Math.ceil(S.power));
+ if(night.textContent!=nightText)night.textContent=nightText;
+ if(time.textContent!=timeText)time.textContent=timeText;
+ if(power.textContent!=powerText)power.textContent=powerText;
+ const usage=Math.max(1,Math.min(5,Math.round(S.use||1))),usageImage=$('usage-bars');
+ const usageFiles={1:'212.png',2:'213.png',3:'214.png',4:'456.png',5:'455.png'};
+ if(usageImage.dataset.level!=usage){
+  usageImage.src=ROOT+'Textures/Resources/GUI/'+usageFiles[usage];
+  usageImage.dataset.level=usage;
+  usageImage.alt='Usage level '+usage;
+ }
+ const perkHud=$('perk-hud'),perkKey=JSON.stringify(S.perks);
+ if(perkHud.dataset.perks!=perkKey){
+  perkHud.dataset.perks=perkKey;
+  const list=$('perk-list');list.replaceChildren();
+  if(S.perks.length){
+   for(const name of S.perks){
+    const definition=perks.find(p=>p[1]==name),type=definition?definition[0]:'m';
+    const icon=document.createElement('span');icon.className='perk-icon';icon.setAttribute('aria-hidden','true');icon.textContent=type=='p'?'+':type=='n'?'!':'±';
+    const label=document.createElement('span');label.textContent=name;
+    const chip=document.createElement('span');chip.className='perk-chip '+type;chip.title=definition?definition[2]:name;chip.append(icon,label);list.appendChild(chip);
+   }
+  }else{
+   const empty=document.createElement('span');empty.className='perk-empty';empty.textContent='None selected';list.appendChild(empty);
+  }
+ }
+ $('camera-label').textContent=S.cam?'LOWER MONITOR':'RAISE MONITOR';
+ $('office-controls').style.display=S.cam?'none':'block';
+ $('rooms').style.display=S.cam?'block':'none';
+ $('map-current').textContent='CAM '+S.room+' - '+CAMERA_LABELS[S.room];
+ document.querySelectorAll('[data-a]').forEach(b=>{
+  const a=b.dataset.a,active=!!(a=='cam'?S.cam:a[0]=='d'?S.door[a[1]]:S.light[a[1]]);
+  b.classList.toggle('on',active);b.setAttribute('aria-pressed',String(active));
+ });
+ document.querySelectorAll('#rooms [data-room]').forEach(b=>{
+   const active=b.dataset.room==S.room;
+   b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));
+  });
 }
 
 // ---- Input ----
 function act(a){
  if(S.pause||S.over)return;
- if(a=='cam'){if(S.power>0)S.cam^=1;return;}
- if(S.power<=0)return;
+ if(a=='cam'){
+  if(S.power>0){
+   S.cam^=1;
+   snd('Random Sounds/Camera(9).wav',.55);
+  }else snd('Random Sounds/JammedButton.wav',.55);
+  return;
+ }
+ if(S.power<=0){snd('Random Sounds/JammedButton.wav',.55);return;}
+ if(!S.cam)startAmbience();
  const t=a[0],s=a[1];(t=='d'?S.door:S.light)[s]^=1;
- if(t=='d')snd('Random Sounds/Door.wav');
+ if(t=='d')snd('Random Sounds/Door.wav',.7);
+ if(t=='l')lightSwitchSound();
 }
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a));
-Object.keys(ROOMS).forEach(r=>{const b=document.createElement('button');b.textContent=r;b.onclick=()=>{S.room=r};$('rooms').appendChild(b);});
+['1A','1B','1C','5','2A','2B','3','4A','4B','7'].forEach(r=>{
+ const b=document.createElement('button');b.className='room-button';b.dataset.room=r;
+ b.style.setProperty('--x',CAMERA_POS[r][0]+'%');b.style.setProperty('--y',CAMERA_POS[r][1]+'%');
+ b.setAttribute('aria-label','Camera '+r+', '+ROOMS[r].replace('/',' '));
+ b.title='Camera '+r+' - '+ROOMS[r].replace('/',' ');
+ b.innerHTML='<span>CAM '+r+'</span><small><span class="room-label-short">'+CAMERA_SHORT_LABELS[r]+'</span><span class="room-label-full">'+CAMERA_LABELS[r]+'</span></small>';
+ b.onclick=()=>{if(S.room!=r){S.room=r;if(S.cam)snd('Random Sounds/Camera(9).wav',.45)}};
+ $('floorplan').appendChild(b);
+});
+cv.addEventListener('pointermove',e=>{
+ if(S.cam||S.scare)return;
+ const rect=cv.getBoundingClientRect();
+ officeLookTarget=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
+});
 addEventListener('keydown',e=>{const m={q:'dL',a:'lL',e:'dR',d:'lR',' ':'cam'}[e.key.toLowerCase()];if(m){e.preventDefault();act(m);}});
+
+function resizeCanvas(){
+ const rect=cv.getBoundingClientRect();
+ if(!rect.width||!rect.height)return;
+ const ratio=Math.max(1,window.devicePixelRatio||1);
+ const width=Math.round(rect.width*ratio),height=Math.round(rect.height*ratio);
+ if(cv.width!=width||cv.height!=height){cv.width=width;cv.height=height;}
+ g.setTransform(width/960,0,0,height/540,0,0);
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+}
+window.addEventListener('resize',resizeCanvas);
+const canvasSizeObserver=window.ResizeObserver?new window.ResizeObserver(resizeCanvas):null;
+if(canvasSizeObserver)canvasSizeObserver.observe($('game'));
+resizeCanvas();
 
 let last=performance.now();
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;frm++;
+ officeLookX+=(officeLookTarget-officeLookX)*Math.min(1,dt*8);
  if(!S.pause&&!S.over)step(dt);draw();requestAnimationFrame(loop);}
 start(0);requestAnimationFrame(loop);
 </script></body></html>
