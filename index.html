@@ -945,6 +945,7 @@ cv.addEventListener('pointermove',e=>{
  officeLookTarget=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
 });
 addEventListener('keydown',e=>{
+ if(e.key=='Tab'){e.preventDefault();return;}
  if(debugMenuOpen)return;
  const editing=e.target instanceof Element&&e.target.closest('input,textarea,select,[contenteditable="true"]');
  if(!editing&&(e.key=='+'||e.code=='NumpadAdd'||(e.code=='Equal'&&e.shiftKey))){e.preventDefault();openDebugMenu();return;}
