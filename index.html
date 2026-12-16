@@ -6,14 +6,24 @@ body{margin:0;min-height:100vh;background:#050505;color:#eee;font:14px "Courier 
 #c{display:block;width:100%;height:100%;background:#111}
 .hud-panel{position:absolute;z-index:2;background:rgba(0,0,0,.78);border:1px solid rgba(220,220,220,.45);box-shadow:0 2px 12px #0009}
 .pixel-art{image-rendering:pixelated;object-fit:contain}
-#perk-hud{top:2.5%;left:2%;max-width:min(43%,480px);padding:clamp(5px,.75cqw,12px) clamp(6px,.95cqw,15px);pointer-events:none}
-.hud-heading{margin-bottom:clamp(3px,.55cqw,9px);color:#aaa;font-size:clamp(9px,1.04cqw,14px);letter-spacing:clamp(1px,.19cqw,3px)}
-#perk-list{display:flex;flex-wrap:wrap;gap:clamp(3px,.55cqw,8px)}
-.perk-chip{padding:clamp(3px,.4cqw,7px) clamp(4px,.65cqw,10px);display:flex;align-items:center;gap:clamp(3px,.5cqw,8px);border:1px solid #777;background:#111;color:#eee;font:clamp(9px,1.15cqw,16px) "Courier New",monospace}
+#perk-hud{top:2.5%;left:2%;width:clamp(120px,20cqw,232px);max-width:calc(50% - 8px);padding:0;pointer-events:auto}
+#perk-toggle{width:100%;min-height:clamp(30px,3.8cqw,42px);padding:clamp(5px,.7cqw,10px) clamp(7px,.9cqw,13px);display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(145deg,#282c25,#11140f);border:0;color:#dce1d4;text-align:left;font:bold clamp(9px,1.05cqw,14px) "Courier New",monospace;letter-spacing:.1em}
+#perk-label{display:flex;align-items:center;gap:clamp(5px,.7cqw,10px)}
+.perk-count{min-width:1.6em;padding:2px 4px;border:1px solid #737a6e;color:#b8c2ad;text-align:center;font-size:.85em}
+.perk-arrow{width:0;height:0;flex:none;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid currentColor;transition:transform .15s ease}
+#perk-hud.open .perk-arrow{transform:rotate(180deg)}
+#perk-toggle:hover,#perk-toggle:focus-visible{background:linear-gradient(145deg,#3a4034,#171b15);outline:1px solid #aeb9a3}
+#perk-list{position:absolute;top:calc(100% + 4px);left:0;z-index:6;width:100%;max-height:min(44cqw,54vh,360px);padding:5px;display:grid;align-content:start;gap:4px;overflow-y:auto;background:rgba(8,10,8,.97);border:1px solid #858d7e;box-shadow:0 4px 16px #000d}
+#perk-list[hidden]{display:none}
+.perk-entry{min-width:0;border:1px solid #51574d;background:#131611}
+.perk-chip{width:100%;min-height:30px;padding:5px 7px;display:flex;align-items:center;gap:7px;border:1px solid #777;background:#11140f;color:#e5e9df;text-align:left;font:clamp(9px,1.02cqw,14px) "Courier New",monospace}
+.perk-chip:focus-visible{outline:2px solid #e0cc7d;outline-offset:-2px}
+.perk-description{display:none;padding:5px 7px 7px;color:#c3cabc;font-size:clamp(8px,.86cqw,12px);line-height:1.3;overflow-wrap:anywhere;border-top:1px solid #40463b}
+.perk-entry:hover .perk-description,.perk-entry.tip-open .perk-description,.perk-entry:focus-within .perk-description{display:block}
 .perk-chip.p{border-color:#478b63}.perk-chip.n{border-color:#a34a4a}.perk-chip.m{border-color:#b29c48}
 .perk-icon{width:1.8em;height:1.8em;flex:none;display:inline-grid;place-items:center;border:1px solid currentColor;color:#ddd;font:bold .9em "Courier New",monospace}
 .perk-chip.p .perk-icon,.perk-icon.p{color:#76c990}.perk-chip.n .perk-icon,.perk-icon.n{color:#e27878}.perk-chip.m .perk-icon,.perk-icon.m{color:#e2c76e}
-.perk-empty{font-size:clamp(9px,1.15cqw,16px);color:#aaa}
+.perk-empty{padding:6px;color:#aaa;font-size:clamp(9px,1cqw,14px)}
 #status-hud{top:2.5%;right:2%;min-width:clamp(138px,15cqw,230px);padding:clamp(5px,.75cqw,12px) clamp(7px,1cqw,16px);display:grid;gap:clamp(3px,.55cqw,8px);pointer-events:none}
 .status-row{display:flex;align-items:center;justify-content:flex-end;gap:clamp(5px,.8cqw,12px);min-height:clamp(20px,2.3cqw,36px);text-shadow:0 1px 3px #000}
 #night-label{width:clamp(42px,6.56cqw,90px);height:auto}
@@ -40,6 +50,13 @@ kbd{min-width:clamp(20px,2.2cqw,30px);padding:clamp(2px,.3cqw,5px) clamp(3px,.4c
 #camera-toggle{position:absolute;z-index:4;left:50%;bottom:2.5%;transform:translateX(-50%);min-width:clamp(150px,18.3cqw,235px);min-height:clamp(36px,4.4cqw,54px);padding:clamp(5px,.7cqw,10px) clamp(8px,1.25cqw,18px);display:flex;align-items:center;justify-content:center;gap:clamp(7px,1.25cqw,16px);background:rgba(8,10,12,.92);border:1px solid #b9b9b9;box-shadow:0 2px 12px #000b;font-size:clamp(10px,1.15cqw,17px);font-weight:bold;letter-spacing:.1cqw}
 #camera-toggle:hover{background:#252a2d}
 #camera-toggle.on{border-color:#9bbfbe;color:#c7e4e1}
+#lure-control{position:absolute;z-index:4;top:2.5%;left:50%;transform:translateX(-50%);width:clamp(112px,13cqw,180px);min-height:clamp(27px,3.4cqw,38px);padding:4px 7px;display:flex;align-items:center;justify-content:space-between;gap:4px;background:linear-gradient(145deg,#272b25,#10130f);border:1px solid #8a9283;color:#d7dece;box-shadow:0 2px 10px #000b;font:bold clamp(8px,.9cqw,12px) "Courier New",monospace;letter-spacing:.04em}
+#lure-control:hover:not(:disabled),#lure-control:focus-visible{background:linear-gradient(145deg,#384032,#171c15);border-color:#c1cbaa;outline:1px solid #c1cbaa}
+#lure-control:disabled{opacity:.8;cursor:not-allowed}
+#lure-control[hidden],#backup-lock-status[hidden]{display:none}
+#lure-state{color:#c9d69f;font-size:.85em;white-space:nowrap}
+#lure-control:disabled #lure-state{color:#d39c80}
+#backup-lock-status{color:#e0c779;font-size:clamp(8px,.9cqw,12px);letter-spacing:.06em}
 #rooms{position:absolute;z-index:4;right:2%;bottom:2.5%;width:min(34.4cqw,46%,480px);padding:clamp(6px,.95cqw,14px);display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(3px,.5cqw,7px);background:rgba(3,5,6,.9);border:1px solid #bbb;box-shadow:0 3px 16px #000c}
 .map-title{grid-column:1/-1;padding:.1cqw .2cqw .55cqw;color:#ddd;font-weight:bold;font-size:clamp(9px,1.15cqw,16px);letter-spacing:clamp(1px,.16cqw,3px);border-bottom:1px solid #666}
 .room-button{min-height:clamp(28px,3.65cqw,46px);padding:clamp(3px,.4cqw,6px) clamp(4px,.6cqw,9px);display:flex;align-items:center;justify-content:space-between;gap:clamp(3px,.5cqw,7px);background:#111;border:1px solid #666;text-align:left}
@@ -59,8 +76,10 @@ kbd{min-width:clamp(20px,2.2cqw,30px);padding:clamp(2px,.3cqw,5px) clamp(3px,.4c
 .card-description{color:#bbb;font-size:clamp(11px,1.15cqw,22px);line-height:1.35}
 .p{border-color:#3c3}.n{border-color:#c33}.m{border-color:#cc3}
 @media(max-width:700px){
- #perk-hud{max-width:47%;padding:5px}
- .perk-chip{font-size:9px;padding:3px 4px}
+ #perk-hud{width:clamp(112px,34cqw,180px);max-width:48%}
+ #perk-list{max-height:min(44cqw,54vh,320px)}
+ .perk-chip{font-size:9px;padding:4px 5px}
+ .perk-description{font-size:8px}
  .control-panel{width:96px;gap:5px}
  .game-control{min-height:34px;padding:4px 5px}
  .game-control .control-name{font-size:10px}
@@ -71,10 +90,13 @@ kbd{min-width:clamp(20px,2.2cqw,30px);padding:clamp(2px,.3cqw,5px) clamp(3px,.4c
  .room-button{min-height:29px;padding:3px}
  .room-button small{font-size:8px}
  #camera-toggle{min-width:144px;min-height:36px;font-size:11px}
+ #lure-control{width:clamp(64px,19cqw,100px);min-height:27px;padding:3px 4px;gap:3px;font-size:8px}
+ #lure-state{display:none}
  #ov{overflow:auto}
  .row{width:100%}
  .card{width:min(78vw,360px);min-height:125px;padding:12px;gap:8px}
 }
+@container (min-width:701px){#perk-list{left:calc(100% + 6px);top:0;width:clamp(120px,16cqw,200px)}}
 :root{--monitor-ink:#111410;--monitor-line:#7e8677;--monitor-paper:#c7cbbb;--monitor-red:#b9473d;--monitor-green:#a8ba9a}
 body{background:radial-gradient(ellipse at 50% 20%,#252823 0,#111310 58%,#070807 100%);color:var(--monitor-paper)}
 #game{background:#0d100d;border:1px solid #4b5148;box-shadow:inset 0 0 0 3px #090b09,0 16px 48px #000}
@@ -134,7 +156,10 @@ kbd{border-color:#7a8175;background:#171a16;color:#e1e4d9}
 <main id="game" aria-label="Night Shift game">
  <canvas id="c" width="960" height="540"></canvas>
  <section id="perk-hud" class="hud-panel" aria-label="Current perks">
-  <div class="hud-heading">ACTIVE PERKS</div><div id="perk-list"></div>
+  <button id="perk-toggle" type="button" aria-expanded="false" aria-controls="perk-list" aria-label="Active perks. Show perk descriptions">
+   <span id="perk-label">ACTIVE PERKS <span class="perk-count" id="perk-count">0</span></span><span class="perk-arrow" aria-hidden="true"></span>
+  </button>
+  <div id="perk-list" role="list" hidden></div>
  </section>
  <section id="status-hud" class="hud-panel" aria-label="Night and time">
   <div class="status-row"><img id="night-label" class="pixel-art" src="assets/Textures/Resources/Night.png" alt="Night"><span id="night-value" class="status-value">1</span></div>
@@ -143,6 +168,7 @@ kbd{border-color:#7a8175;background:#171a16;color:#e1e4d9}
  <section id="power-hud" aria-label="Power and usage">
   <div class="power-row"><img id="power-label" class="pixel-art" src="assets/Textures/Resources/GUI/207.png" alt="Power left:"><span id="power-value" class="status-value">100</span><img id="power-percent" class="pixel-art" src="assets/Textures/Resources/GUI/208.png" alt="percent"></div>
   <div class="power-row"><img id="usage-label" class="pixel-art" src="assets/Textures/Resources/GUI/209.png" alt="Usage:"><img id="usage-bars" class="pixel-art" src="assets/Textures/Resources/GUI/212.png" data-level="1" alt="Usage level 1"></div>
+   <span id="backup-lock-status" aria-live="polite" hidden></span>
  </section>
  <div id="office-controls" aria-label="Office controls">
   <div class="control-panel left">
@@ -157,6 +183,7 @@ kbd{border-color:#7a8175;background:#171a16;color:#e1e4d9}
   </div>
  </div>
  <button id="camera-toggle" data-a="cam" aria-label="Toggle security cameras"><span id="camera-label">RAISE MONITOR</span><kbd>SPACE</kbd></button>
+ <button id="lure-control" data-a="lure" aria-label="Hallway lure unavailable" title="Hallway lure" hidden><span>LURE</span><kbd>F</kbd><span id="lure-state" aria-live="polite">READY</span></button>
  <section id="rooms" aria-label="Security camera map">
   <div class="map-title"><span>FAZBEAR'S CAMS</span><span id="map-current">CAM 1A - SHOW STAGE</span></div>
   <div class="floorplan" id="floorplan">
@@ -182,6 +209,10 @@ const ADJ={
  B:{'1A':['1B'],'1B':['5','2A','3'],'5':['2A','1B'],'2A':['2B','3'],'3':['DL','2A'],'2B':['DL','2A']},
  C:{'1A':['1B'],'1B':['7','4A'],'7':['4A','1B'],'4A':['4B','7'],'4B':['DR','4A']},
  F:{'1A':['1B'],'1B':['7','4A'],'7':['4A'],'4A':['4B'],'4B':['DR']}};
+const LURE_RETREAT={
+ B:{'1B':['1A'],'5':['1B'],'2A':['5','1B'],'3':['2A','1B'],'2B':['2A','3'],'DL':['2B','2A','5']},
+ C:{'1B':['1A'],'7':['1B'],'4A':['7','1B'],'4B':['4A','7'],'DR':['4B','4A']},
+ F:{'1B':['1A'],'7':['1B'],'4A':['7'],'4B':['4A'],'DR':['4B','4A']}};
 const IV={B:5,C:5,F:3,X:5},BASE={B:2,C:2,F:1,X:1}; // move interval (s) and base AI level
 let S={},M={},frm=0;
 let officeLookX=.5,officeLookTarget=.5;
@@ -279,6 +310,9 @@ const perks=[
 ['p','Battery Pack','+20% power right now',()=>S.power=Math.min(100,S.power+20)],
 ['p','Spare Fuse','Each fuse restores 15% power once when the battery runs out',()=>S.fuseCharges++],
 ['p','Motion Sensor','Highlights cameras with animatronic activity',()=>S.motionSensor=1],
+['p','Hallway Lure','One use per copy each hour: lure the nearest active animatronic one room back. Costs 4% power',()=>S.lureCharges++],
+['p','Emergency Latch','Per copy, once nightly, seals an open doorway at first breach for 12% power',()=>S.latchCharges++],
+['p','Blackout Backup','Per copy, once nightly, keeps both doors locked for 4 seconds after power fails',()=>S.blackoutCharges++],
 ['p','Efficient Wiring','Power drains 20% slower',()=>M.drain*=.8],
 ['p','Padlocked Cove','Foxy AI -4',A('X',-4)],
 ['p','Quiet Servos','Animatronics move 20% less often',()=>M.move*=1.25],
@@ -295,16 +329,59 @@ const perks=[
 ['m','Free Doors, Dim Bulbs','Doors cost nothing, lights cost 2.5x',()=>{M.door=0;M.light*=2.5}],
 ['m','Power Loan','+30% power now, drain 30% faster',()=>{S.power=Math.min(100,S.power+30);M.drain*=1.3}],
 ['m','Cove Rewind','Viewing Pirate Cove sends Foxy back one stage',()=>S.coveRewind=1],
+['m','Second Wind','Per copy, each new hour restores 6% power and adds +1 AI to every animatronic',()=>S.secondWind++],
 ['m','Quiet Cams, Loud Bonnie','Cameras cost 70% less, Bonnie AI +4',()=>{M.cam*=.3;M.ai.B+=4}],
 ['m','Foxy Deal','Foxy AI -5, Chica AI +4',()=>{M.ai.X-=5;M.ai.C+=4}],
 ['m','Overtime','Hours 25% shorter, drain 15% faster',()=>{M.hour*=.75;M.drain*=1.15}],
 ['m','Cam Strain','Freddy AI -4, cameras cost double',()=>{M.ai.F-=4;M.cam*=2}]];
 
+const perkHud=$('perk-hud'),perkToggle=$('perk-toggle'),perkList=$('perk-list');
+let perkPinned=false,perkHovered=false,perkFocused=false;
+function syncPerkDropdown(){
+ const open=perkPinned||perkHovered||perkFocused||perkList.contains(document.activeElement);
+ perkHud.classList.toggle('open',open);
+ perkToggle.setAttribute('aria-expanded',String(open));
+ perkList.hidden=!open;
+}
+perkToggle.addEventListener('click',()=>{
+ perkPinned=!perkPinned;
+ if(!perkPinned)perkHovered=false;
+ syncPerkDropdown();
+});
+perkToggle.addEventListener('pointerenter',e=>{
+ if(e.pointerType=='mouse'){perkHovered=true;syncPerkDropdown();}
+});
+perkHud.addEventListener('pointerleave',()=>{perkHovered=false;syncPerkDropdown();});
+document.addEventListener('pointerdown',e=>{
+ if(!perkHud.contains(e.target)){
+  const returnFocus=perkFocused||perkList.contains(document.activeElement);perkPinned=false;perkHovered=false;perkFocused=false;syncPerkDropdown();
+  if(returnFocus)perkToggle.focus();
+  syncPerkDropdown();
+ }
+});
+perkHud.addEventListener('focusin',e=>{
+ if(e.target!==perkToggle){perkFocused=true;syncPerkDropdown();}
+});
+perkHud.addEventListener('focusout',e=>{
+ if(!perkHud.contains(e.relatedTarget)||e.relatedTarget===perkToggle){perkFocused=false;setTimeout(syncPerkDropdown,0);}
+});
+perkToggle.addEventListener('keydown',e=>{
+ if(e.key=='ArrowDown'){
+  const first=perkList.querySelector('[tabindex="0"]');
+  if(first){e.preventDefault();perkPinned=true;syncPerkDropdown();first.focus();}
+ }
+});
+perkHud.addEventListener('keydown',e=>{
+ if(e.key=='Escape'&&(perkPinned||perkHovered||perkFocused||perkList.contains(document.activeElement))){
+  e.preventDefault();perkPinned=false;perkHovered=false;perkFocused=false;perkToggle.focus();syncPerkDropdown();
+ }
+});
+
 // ---- Flow ----
 const show=h=>{ov.innerHTML=h;ov.style.display='flex'},hide=()=>ov.style.display='none';
 function start(n,keep){
  const pk=keep?S.perks:[];
- S={night:n,hour:0,t:0,power:100,door:{L:0,R:0},doorProgress:{L:0,R:0},light:{L:0,R:0},cam:0,camFlash:0,room:'1A',pos:{B:'1A',C:'1A',F:'1A'},foxy:0,bangs:0,run:0,out:0,acc:{B:0,C:0,F:0,X:0},pause:0,over:0,scare:null,perks:pk,use:1,fuseCharges:pk.filter(name=>name=='Spare Fuse').length,motionSensor:pk.includes('Motion Sensor')?1:0,coveRewind:pk.includes('Cove Rewind')?1:0};
+ S={night:n,hour:0,t:0,power:100,door:{L:0,R:0},doorProgress:{L:0,R:0},light:{L:0,R:0},cam:0,camFlash:0,room:'1A',pos:{B:'1A',C:'1A',F:'1A'},foxy:0,bangs:0,run:0,out:0,acc:{B:0,C:0,F:0,X:0},pause:0,over:0,scare:null,perks:pk,use:1,fuseCharges:pk.filter(name=>name=='Spare Fuse').length,lureCharges:pk.filter(name=>name=='Hallway Lure').length,lureCd:0,latchCharges:pk.filter(name=>name=='Emergency Latch').length,blackoutCharges:pk.filter(name=>name=='Blackout Backup').length,blackoutTimer:0,secondWind:pk.filter(name=>name=='Second Wind').length,motionSensor:pk.includes('Motion Sensor')?1:0,coveRewind:pk.includes('Cove Rewind')?1:0};
  if(!keep)M={drain:1,door:1,light:1,cam:1,hour:1,move:1,ai:{B:0,C:0,F:0,X:0}};
  hide();offer();
 }
@@ -351,16 +428,33 @@ function lose(w){
 }
 const lvl=k=>Math.max(0,Math.min(20,BASE[k]+S.night*2+S.hour*.8+M.ai[k]));
 
+function lureTarget(){
+ const priority={DL:0,DR:0,'2B':1,'4B':1,'2A':2,'4A':2,'3':3,'5':3,'7':3,'1B':4},candidates=[];
+ for(const k of 'BCF'){
+  const options=LURE_RETREAT[k][S.pos[k]];
+  if(!options)continue;
+  const destination=options.find(room=>!Object.keys(S.pos).some(other=>other!=k&&S.pos[other]==room));
+  if(destination)candidates.push({key:k,destination,priority:priority[S.pos[k]]});
+ }
+ candidates.sort((a,b)=>a.priority-b.priority);
+ return candidates[0]||null;
+}
+function retreatFromDoor(k){
+ const choices=k=='B'?['1B','2B','3','2A','5']:['4A','4B','7','1B'];
+ const room=choices.find(candidate=>!Object.keys(S.pos).some(other=>other!=k&&S.pos[other]==candidate));
+ if(room)S.pos[k]=room;
+ return !!room;
+}
 function tick(k){
  const roll=Math.random()*20<lvl(k);
  if(k=='X'){if(S.run)return;if(roll&&(!S.cam||S.room!='1C')){if(S.foxy<3){S.foxy++;if(S.foxy==3)snd('Animatronics/FoxySong.wav')}else{S.run=6;snd('Animatronics/FoxyRun.wav')}}return;}
  const side=k=='B'?'L':'R',p=S.pos[k];
  if(p=='D'+side){
   if(S.door[side]){
-   const retreats=k=='B'?['1B','2B','3','2A','5']:['4A','4B','7','1B'];
-   const retreat=retreats.find(room=>!Object.keys(S.pos).some(other=>other!=k&&S.pos[other]==room));
-   if(retreat)S.pos[k]=retreat;
+   retreatFromDoor(k);
    snd('Animatronics/Steps.wav');
+  }else if(S.latchCharges>0&&S.power>12){
+   S.latchCharges--;S.power-=12;S.door[side]=1;retreatFromDoor(k);snd('Random Sounds/Door.wav',.7);
   }else lose(NM[k]+' got you');
   return;
  }
@@ -373,17 +467,31 @@ function tick(k){
 function step(dt){
  S.t+=dt;
  S.camFlash=Math.max(0,S.camFlash-dt);
+ S.lureCd=Math.max(0,S.lureCd-dt);
+ if(S.blackoutTimer>0){S.blackoutTimer=Math.max(0,S.blackoutTimer-dt);if(S.blackoutTimer==0&&S.power<=0)S.door={L:0,R:0};}
  for(const side of 'LR'){
   const target=S.door[side]?1:0;
   S.doorProgress[side]+=(target-S.doorProgress[side])*Math.min(1,dt*6);
   if(Math.abs(target-S.doorProgress[side])<.01)S.doorProgress[side]=target;
  }
- if(S.t>=75*M.hour){S.t=0;S.hour++;if(S.hour>=6)return win();offer();return;}
+ if(S.t>=75*M.hour){
+  S.t=0;S.hour++;
+  if(S.hour>=6)return win();
+  if(S.secondWind){S.power=Math.min(100,S.power+6*S.secondWind);for(const k of 'BCFX')M.ai[k]+=S.secondWind;}
+  S.lureCharges=S.perks.filter(name=>name=='Hallway Lure').length;S.lureCd=0;
+  offer();return;
+ }
  S.use=1+(S.door.L+S.door.R)*M.door+(S.light.L+S.light.R)*M.light+S.cam*M.cam;
  if(S.power>0){S.power=Math.max(0,S.power-.09*M.drain*S.use*dt);
   if(S.power==0&&S.fuseCharges>0){S.power=15;S.fuseCharges--;}
-  if(S.power==0){S.door={L:0,R:0};S.light={L:0,R:0};S.cam=0;stopAmbience();snd('Random Sounds/PowerOut.wav');}}
- else{S.out+=dt;if(S.out>10)return lose('Power out');}
+  if(S.power==0){
+   S.door={L:0,R:0};
+   if(S.blackoutCharges>0){S.blackoutCharges--;S.blackoutTimer=4;S.door={L:1,R:1};}
+   S.light={L:0,R:0};S.cam=0;stopAmbience();snd('Random Sounds/PowerOut.wav');
+  }}
+ else{
+  S.out+=dt;if(S.out>10)return lose('Power out');
+ }
  if(S.run>0){S.run-=dt;if(S.run<=0){S.run=0;
   if(S.door.L){S.power=Math.max(0,S.power-(1+5*S.bangs));S.bangs++;S.foxy=1;snd('Animatronics/Knocking.wav');}
   else return lose('Foxy got you');}}
@@ -466,21 +574,38 @@ function draw(){
   usageImage.dataset.level=usage;
   usageImage.alt='Usage level '+usage;
  }
- const perkHud=$('perk-hud'),perkKey=JSON.stringify(S.perks);
+ const perkKey=JSON.stringify(S.perks);
  if(perkHud.dataset.perks!=perkKey){
   perkHud.dataset.perks=perkKey;
-  const list=$('perk-list');list.replaceChildren();
+  perkList.replaceChildren();
   if(S.perks.length){
-   for(const name of S.perks){
+   S.perks.forEach((name,index)=>{
     const definition=perks.find(p=>p[1]==name),type=definition?definition[0]:'m';
     const icon=document.createElement('span');icon.className='perk-icon';icon.setAttribute('aria-hidden','true');icon.textContent=type=='p'?'+':type=='n'?'!':'±';
     const label=document.createElement('span');label.textContent=name;
-    const chip=document.createElement('span');chip.className='perk-chip '+type;chip.title=definition?definition[2]:name;chip.append(icon,label);list.appendChild(chip);
-   }
+    const description=document.createElement('span');description.id='perk-description-'+index;description.className='perk-description';description.setAttribute('role','tooltip');description.textContent=definition?definition[2]:name;
+    const chip=document.createElement('span');chip.className='perk-chip '+type;chip.setAttribute('role','group');chip.setAttribute('tabindex','0');chip.setAttribute('aria-describedby',description.id);chip.append(icon,label);
+    const entry=document.createElement('div');entry.className='perk-entry '+type;entry.setAttribute('role','listitem');entry.append(chip,description);
+    entry.addEventListener('pointerenter',()=>entry.classList.add('tip-open'));entry.addEventListener('pointerleave',()=>entry.classList.remove('tip-open'));perkList.appendChild(entry);
+   });
   }else{
-   const empty=document.createElement('span');empty.className='perk-empty';empty.textContent='None selected';list.appendChild(empty);
+   const empty=document.createElement('span');empty.className='perk-empty';empty.setAttribute('role','listitem');empty.textContent='No perks yet';perkList.appendChild(empty);
   }
  }
+ const perkCount=$('perk-count'),countText=String(S.perks.length);
+ if(perkCount.textContent!=countText)perkCount.textContent=countText;
+ const perkLabel='Active perks: '+S.perks.length+'. '+(perkList.hidden?'Open to review perk descriptions':'Close perk descriptions');
+ if(perkToggle.getAttribute('aria-label')!=perkLabel)perkToggle.setAttribute('aria-label',perkLabel);
+ const lureButton=$('lure-control'),lureStatus=$('lure-state'),target=lureTarget(),hasLure=S.perks.includes('Hallway Lure');
+ lureButton.hidden=!hasLure;
+ const lureText=S.lureCd>0?Math.ceil(S.lureCd)+'s':S.lureCharges<=0?'SPENT':S.power<=4?'LOW POWER':!target?'NO SIGNAL':'READY';
+ if(lureStatus.textContent!=lureText)lureStatus.textContent=lureText;
+ lureButton.disabled=!hasLure||S.lureCd>0||S.lureCharges<=0||S.power<=4||!target;
+ const lureLabel='Hallway lure: '+lureText+', '+S.lureCharges+' charges remaining';
+ if(lureButton.getAttribute('aria-label')!=lureLabel)lureButton.setAttribute('aria-label',lureLabel);
+ const backupStatus=$('backup-lock-status'),backupText='BACKUP LOCKS: '+Math.ceil(S.blackoutTimer)+'s';
+ backupStatus.hidden=S.blackoutTimer<=0||S.power>0;
+ if(backupStatus.textContent!=backupText)backupStatus.textContent=backupText;
  $('camera-label').textContent=S.cam?'LOWER MONITOR':'RAISE MONITOR';
  $('office-controls').style.display=S.cam?'none':'block';
  $('rooms').style.display=S.cam?'block':'none';
@@ -501,6 +626,13 @@ function draw(){
 // ---- Input ----
 function act(a){
  if(S.pause||S.over)return;
+ if(a=='lure'){
+  const target=lureTarget();
+  if(S.power<=4||S.lureCharges<=0||S.lureCd>0||!target){snd('Random Sounds/JammedButton.wav',.55);return;}
+  S.pos[target.key]=target.destination;S.power-=4;S.lureCharges--;S.lureCd=12;
+  if(S.cam)S.camFlash=.18;
+  snd('Random Sounds/PartyHorn.wav',.55);return;
+ }
  if(a=='cam'){
   if(S.power>0){
    S.cam^=1;
@@ -530,7 +662,14 @@ cv.addEventListener('pointermove',e=>{
  const rect=cv.getBoundingClientRect();
  officeLookTarget=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
 });
-addEventListener('keydown',e=>{const m={q:'dL',a:'lL',e:'dR',d:'lR',' ':'cam'}[e.key.toLowerCase()];if(m){e.preventDefault();act(m);}});
+addEventListener('keydown',e=>{
+ if(e.target instanceof Element){
+  if(e.key.toLowerCase()=='f'&&e.target.closest('#lure-control')){e.preventDefault();act('lure');return;}
+  if(e.target.closest('button,[tabindex="0"],input,select,textarea,a'))return;
+ }
+ const m={q:'dL',a:'lL',e:'dR',d:'lR',f:'lure',' ':'cam'}[e.key.toLowerCase()];
+ if(m){e.preventDefault();act(m);}
+});
 
 function resizeCanvas(){
  const rect=cv.getBoundingClientRect();
