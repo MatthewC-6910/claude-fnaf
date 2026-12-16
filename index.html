@@ -17,11 +17,10 @@ body{margin:0;min-height:100vh;background:#050505;color:#eee;font:14px "Courier 
 #perk-list[hidden]{display:none}
 .perk-entry{min-width:0;border:1px solid #51574d;background:#131611}
 .perk-chip{width:100%;min-height:30px;padding:5px 7px;display:flex;align-items:center;gap:7px;border:1px solid #777;background:#11140f;color:#e5e9df;text-align:left;font:clamp(9px,1.02cqw,14px) "Courier New",monospace}
-.perk-chip:focus-visible{outline:2px solid #e0cc7d;outline-offset:-2px}
 .perk-name{min-width:0;overflow-wrap:anywhere}
 .perk-stack-count{margin-left:auto;padding:2px 5px;flex:none;border:1px solid #6c7565;background:#20251d;color:#e0e5d8;font-size:.86em;white-space:nowrap}
 .perk-description{display:none;padding:5px 7px 7px;color:#c3cabc;font-size:clamp(8px,.86cqw,12px);line-height:1.3;overflow-wrap:anywhere;border-top:1px solid #40463b}
-.perk-entry:hover .perk-description,.perk-entry.tip-open .perk-description,.perk-entry:focus-within .perk-description{display:block}
+.perk-entry:hover .perk-description,.perk-entry.tip-open .perk-description{display:block}
 .perk-chip.p{border-color:#478b63}.perk-chip.n{border-color:#a34a4a}.perk-chip.m{border-color:#b29c48}
 .perk-icon{width:1.8em;height:1.8em;flex:none;display:inline-grid;place-items:center;border:1px solid currentColor;color:#ddd;font:bold .9em "Courier New",monospace}
 .perk-chip.p .perk-icon,.perk-icon.p{color:#76c990}.perk-chip.n .perk-icon,.perk-icon.n{color:#e27878}.perk-chip.m .perk-icon,.perk-icon.m{color:#e2c76e}
@@ -251,9 +250,9 @@ kbd{border-color:#7a8175;background:#171a16;color:#e1e4d9}
  </aside>
 </main>
 <div id="debug-menu" hidden>
- <section class="debug-panel" role="dialog" aria-modal="true" aria-labelledby="debug-title">
+ <section class="debug-panel" role="dialog" aria-labelledby="debug-title">
   <header class="debug-header">
-   <div><h2 id="debug-title">MAINTENANCE CONSOLE</h2><p>Session controls apply immediately. Escape closes this console.</p></div>
+   <div><h2 id="debug-title">MAINTENANCE CONSOLE</h2><p>Session controls apply immediately. Click outside this console to close it.</p></div>
    <button id="debug-close" class="debug-close" type="button" aria-label="Close maintenance console">CLOSE</button>
   </header>
   <div class="debug-grid">
@@ -326,7 +325,7 @@ const LURE_RETREAT={
  C:{'1B':['1A'],'7':['1B'],'4A':['7','1B'],'4B':['4A','7'],'DR':['4B','4A']},
  F:{'1B':['1A'],'7':['1B'],'4A':['7'],'4B':['4A'],'DR':['4B','4A']}};
 const IV={B:5,C:5,F:3,X:5},BASE={B:2,C:2,F:1,X:1}; // move interval (s) and base AI level
-let S={},M={},frm=0,debugMenuOpen=false,debugReturnFocus=null;
+let S={},M={},frm=0,debugMenuOpen=false;
 let officeLookX=.5,officeLookTarget=.5;
 const scareRoot='Textures/Security Room + Animations/Scares/';
 const scareSequences={
@@ -559,9 +558,9 @@ const allPerks=[...perks,...debugOnlyPerks];
 function applyPerk(perk){perk[3]();S.perks.push(perk[1]);}
 
 const perkHud=$('perk-hud'),perkToggle=$('perk-toggle'),perkList=$('perk-list');
-let perkPinned=false,perkHovered=false,perkFocused=false;
+let perkPinned=false,perkHovered=false;
 function syncPerkDropdown(){
- const open=perkPinned||perkHovered||perkFocused||perkList.contains(document.activeElement);
+ const open=perkPinned||perkHovered;
  perkHud.classList.toggle('open',open);
  perkToggle.setAttribute('aria-expanded',String(open));
  perkList.hidden=!open;
@@ -577,26 +576,7 @@ perkToggle.addEventListener('pointerenter',e=>{
 perkHud.addEventListener('pointerleave',()=>{perkHovered=false;syncPerkDropdown();});
 document.addEventListener('pointerdown',e=>{
  if(!perkHud.contains(e.target)){
-  const returnFocus=perkFocused||perkList.contains(document.activeElement);perkPinned=false;perkHovered=false;perkFocused=false;syncPerkDropdown();
-  if(returnFocus)perkToggle.focus();
-  syncPerkDropdown();
- }
-});
-perkHud.addEventListener('focusin',e=>{
- if(e.target!==perkToggle){perkFocused=true;syncPerkDropdown();}
-});
-perkHud.addEventListener('focusout',e=>{
- if(!perkHud.contains(e.relatedTarget)||e.relatedTarget===perkToggle){perkFocused=false;setTimeout(syncPerkDropdown,0);}
-});
-perkToggle.addEventListener('keydown',e=>{
- if(e.key=='ArrowDown'){
-  const first=perkList.querySelector('[tabindex="0"]');
-  if(first){e.preventDefault();perkPinned=true;syncPerkDropdown();first.focus();}
- }
-});
-perkHud.addEventListener('keydown',e=>{
- if(e.key=='Escape'&&(perkPinned||perkHovered||perkFocused||perkList.contains(document.activeElement))){
-  e.preventDefault();perkPinned=false;perkHovered=false;perkFocused=false;perkToggle.focus();syncPerkDropdown();
+  perkPinned=false;perkHovered=false;syncPerkDropdown();
  }
 });
 
@@ -619,15 +599,11 @@ function syncDebugFields(){
 }
 function openDebugMenu(){
  if(debugMenuOpen)return;
- debugReturnFocus=document.activeElement instanceof HTMLElement?document.activeElement:null;
  debugMenuOpen=true;syncDebugFields();debugMenu.hidden=false;debugMenu.classList.add('open');
- $('debug-close').focus();
 }
-function closeDebugMenu(restoreFocus=true){
+function closeDebugMenu(){
  if(!debugMenuOpen)return;
  debugMenuOpen=false;debugMenu.classList.remove('open');debugMenu.hidden=true;
- const target=debugReturnFocus;debugReturnFocus=null;
- if(restoreFocus&&target&&target.isConnected)target.focus();
  draw();
 }
 $('debug-close').addEventListener('click',()=>closeDebugMenu());
@@ -889,7 +865,7 @@ function draw(){
     const icon=document.createElement('span');icon.className='perk-icon';icon.setAttribute('aria-hidden','true');icon.textContent=type=='p'?'+':type=='n'?'!':'±';
     const label=document.createElement('span');label.className='perk-name';label.textContent=name;
     const description=document.createElement('span');description.id='perk-description-'+index;description.className='perk-description';description.setAttribute('role','tooltip');description.textContent=definition?definition[2]:name;
-    const chip=document.createElement('span');chip.className='perk-chip '+type;chip.setAttribute('role','group');chip.setAttribute('tabindex','0');chip.setAttribute('aria-describedby',description.id);chip.setAttribute('aria-label',count>1?name+', '+count+' copies active':name);chip.append(icon,label);
+    const chip=document.createElement('span');chip.className='perk-chip '+type;chip.setAttribute('role','group');chip.setAttribute('aria-describedby',description.id);chip.setAttribute('aria-label',count>1?name+', '+count+' copies active':name);chip.append(icon,label);
     if(count>1){const stack=document.createElement('span');stack.className='perk-stack-count';stack.setAttribute('aria-hidden','true');stack.textContent='×'+count;chip.appendChild(stack);}
     const entry=document.createElement('div');entry.className='perk-entry '+type;entry.setAttribute('role','listitem');entry.append(chip,description);
     entry.addEventListener('pointerenter',()=>entry.classList.add('tip-open'));entry.addEventListener('pointerleave',()=>entry.classList.remove('tip-open'));perkList.appendChild(entry);index++;
@@ -969,19 +945,7 @@ cv.addEventListener('pointermove',e=>{
  officeLookTarget=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
 });
 addEventListener('keydown',e=>{
- if(debugMenuOpen){
-  if(e.key=='Escape'){e.preventDefault();closeDebugMenu();return;}
-  if(e.key=='Tab'){
-   const focusable=[...debugMenu.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),summary,[href],[tabindex]:not([tabindex="-1"])')]
-    .filter(element=>element.getClientRects().length>0);
-   if(focusable.length){
-    const first=focusable[0],last=focusable[focusable.length-1];
-    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
-    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
-   }
-  }
-  return;
- }
+ if(debugMenuOpen)return;
  const editing=e.target instanceof Element&&e.target.closest('input,textarea,select,[contenteditable="true"]');
  if(!editing&&(e.key=='+'||e.code=='NumpadAdd'||(e.code=='Equal'&&e.shiftKey))){e.preventDefault();openDebugMenu();return;}
  if(e.target instanceof Element){
